@@ -2,7 +2,7 @@
 
 **用 MoonBit 接入成熟的 Unleash 功能开关平台。** 本地评估、稳定灰度、实验变体和可解释的故障行为，不再造管理后台。
 
-> 开发预览版；非 Unleash 官方 SDK。已验证明确范围内的兼容性，不是完整兼容或生产就绪声明。模块名 `moonunleash/sdk` 暂定，尚未发布到 Mooncakes。
+> 开发预览版；非 Unleash 官方 SDK。已验证明确范围内的兼容性，不是完整兼容或生产就绪声明。模块名已确定为 `moonunleash/sdk`，但尚未发布到 Mooncakes，当前不能从公共注册表安装；源码公开和 CI 通过不代表注册表发行完成。
 
 **已发现的互操作限制：**与固定 Node SDK 6.12.2 比较，4608 个 ASCII 共同样本一致；48 个 Unicode 分桶诊断中有 **20 个不一致**，来自不同字符串编码路径。非 ASCII 的分组、身份或全局变体开关名可能改变人群分配；不能承诺与该 SDK 无差异迁移。原20差异仍完整保留；固定规范未明确裁定 Unicode hash 编码。本实现选择无归一化 UTF8，经双独立参考冻结并与固定 Rust 实现先例核对，详见[Unicode 裁定与原始差异](<docs/UNICODE.md>)及[差分诊断](<docs/DIFFERENTIAL_RESULTS.md>)。
 
@@ -110,10 +110,10 @@ node tools/generate-fixtures.mjs
 
 ## 项目状态与许可
 
-[一页项目说明](<docs/APPLICATION_ONE_PAGE.md>)、[官方要求核对](<docs/OFFICIAL_REQUIREMENTS.md>)及[开发历程](<docs/DEVELOPMENT_STORY.md>)已备草稿；用户提供的实际公开目标为 [bzf0654-coder/moonunleash-](https://github.com/bzf0654-coder/moonunleash-)（末尾有连字符），已核验空引用后完成首推，源码和历史已公开；不改动已有 moonshop。此前不带末尾连字符的地址返回 404，并非当前目标。个人报名信息仍待填写。这不代表已获得 MoonBit 或 Unleash 官方认可。当前适用的是十一月黑客松，不能混用 2—4 月旧赛事的提交次数与支持金额要求。
+[一页项目说明](<docs/APPLICATION_ONE_PAGE.md>)、[官方要求核对](<docs/OFFICIAL_REQUIREMENTS.md>)及[开发历程](<docs/DEVELOPMENT_STORY.md>)已备草稿；用户提供的实际公开目标为 [bzf0654-coder/moonunleash-](https://github.com/bzf0654-coder/moonunleash-)（末尾有连字符），已核验空引用后完成首推，源码和历史已公开；不改动已有 moonshop。此前不带末尾连字符的地址返回 404，并非当前目标。用户已确认项目报名；这与 Mooncakes 账号授权和模块发行是独立事项，也不代表已获得 MoonBit 或 Unleash 官方认可。当前适用的是十一月黑客松，不能混用 2—4 月旧赛事的提交次数与支持金额要求。
 
 **历史 M1 策略级变体增量通过了 [SDK checks #5](https://github.com/bzf0654-coder/moonunleash-/actions/runs/44337305293)**，验证源码提交 `25b13135f5cf9ed01c460dd3e587ab44ab9d5756`。四目标的检查、测试、104 条规范校验和离线示例均成功，JS 还执行新增变体差分；[本轮公开 API 证据](<artifacts/ci-run-44337305293.json>)记录同 SHA 的四份产物元数据，未下载或冒称审读产物内容。
 
-[CI 配置](<.github/workflows/ci.yml>)覆盖四后端矩阵并上传本次运行产生的报告，不冒用仓库里已有的历史摘要。**源码已公开；修复后的 [SDK checks #3](https://github.com/bzf0654-coder/moonunleash-/actions/runs/44096693547) 四目标全部通过**，验证提交为 `9bd4255`。前两轮 wasm/native 的实际失败及实验性 HTTP API 迁移过程均保留，详见[发布与 CI 记录](<docs/PUBLICATION_STATUS.md>)。 CI 暂随官方稳定工具链并记录实际版本，本地已验证的精确版本见上文；历史发行标签尚未验证，不捏造可用的固定下载地址。
+[CI 配置](<https://github.com/bzf0654-coder/moonunleash-/blob/main/.github/workflows/ci.yml>)覆盖四后端矩阵并上传本次运行产生的报告，不冒用仓库里已有的历史摘要。**源码已公开；修复后的 [SDK checks #3](https://github.com/bzf0654-coder/moonunleash-/actions/runs/44096693547) 四目标全部通过**，验证提交为 `9bd4255`。前两轮 wasm/native 的实际失败及实验性 HTTP API 迁移过程均保留，详见[发布与 CI 记录](<docs/PUBLICATION_STATUS.md>)。 CI 暂随官方稳定工具链并记录实际版本，本地已验证的精确版本见上文；历史发行标签尚未验证，不捏造可用的固定下载地址。
 
 [Apache-2.0](<LICENSE>)；上游资料、算法来源及 AI 辅助说明见[第三方声明](<THIRD_PARTY.md>)。

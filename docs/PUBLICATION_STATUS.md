@@ -1,12 +1,20 @@
 # 公开发布与云端验收
 
+## 2026-12-04：Mooncakes 发行准备，尚未公开发行
+
+- 模块名按用户确认保留为 `moonunleash/sdk`，目标版本 `0.1.0`。**当前仍不能把它作为已从 Mooncakes 安装验证的 SDK 推荐。** GitHub 源码公开、CI 成功和项目已报名，均不等于注册表发行完成。
+- 官方 `moon package --list` 和 `moon package` 已成功生成本地 ZIP；没有上传。对实际归档的检查发现，默认未打包的 `.github` 目录造成三处文档断链；这些链接现改为公开 GitHub 源码地址，不为保留链接而把开发配置装入发行包。
+- 本轮最近一次官方 `moon whoami` 输出为 `Not logged in`。此前 `moon publish --dry-run` 明确要求注册表登录；未取得有效登录前不重复发布。网站截图中的其他账号登录，不能证明拥有 `moonunleash` 命名空间发布权限。用户需在本机完成有权账号的注册/登录，不在聊天、源码或发行证据中提交密码、验证码或 Token。
+- 归档消费者使用本地解压的 SDK，只是离线验证，不是公共注册表安装证据。独立消费者已在 wasm、wasm-gc、JS 上以 `--jobs 1 --deny-warn` 编译运行成功，均检查已启用开关、缺失开关和显式 fallback 三项断言；native 仅严格类型检查通过，未运行 Windows native 可执行文件。这也不是在线传输或真实 Unleash 重验。首轮消费者遗漏 `fn main raise` 的脚本错误及随后 Windows“页面文件太小”的构建失败均保留，未改记为通过。
+- 无本地 SDK 成员覆盖的独立注册表消费者已尝试 `moon add moonunleash/sdk@0.1.0`。首试因 Git 本机代理连接失败而无法同步索引，这个网络错误本身不证明缺包；后续仅对子进程禁用该失效代理，未改全局配置或关闭 TLS 校验，官方 CLI 成功更新索引后明确返回 `module moonunleash/sdk was not found in the registry`。因此仍未完成公共安装。完整发行验收须实际发布成功、官方版本可见，再由独立消费者从注册表下载、构建并运行。
+
 ## 2026-11-20：固定范围技术验收通过
 
 源码 **`1f5cc6378948d1ac04655c64871e24d6bfbab665`** 已普通提交推送，并同时通过[四后端 SDK CI](https://github.com/bzf0654-coder/moonunleash-/actions/runs/44690815957)与[双后端真服务验收](https://github.com/bzf0654-coder/moonunleash-/actions/runs/44690815719)。wasm、wasm-gc、JS、Linux native 各 **22 组 / 294 Pass / 0 Fail / 0 NotRun**，保留 24 项原始哈希；真服务 wasm/native 分别通过固定 v7.4.0 的注册、配置获取/ETag、策略变体/约束/依赖、同客户端故障恢复、两次 metrics 接收与精确数据库读回，以及申请书推荐示例的七项真实快照判定。公共 delta、完整约束/依赖、有界 metrics 和独立 UTF-8 裁定均在该版本内。
 
 [SDK 证据](<../artifacts/ci-run-44690815957.json>)和[真服务证据](<../artifacts/ci-run-44690815719.json>)逐项验证同 SHA、必需 job/step、实际工具链、当前运行汇总、报告摘要及非空产物元数据；**未下载认证保护的原始产物归档**。实际云端工具链为 Moon `0.1.20261119 (738607b)` / moonc `v0.10.22+124d61d05`，数据库 PostgreSQL `15.20`。Windows native 仍仅类型检查，Mooncakes 未发布，非生产就绪或官方认证声明。文档收口后的最终提交仍须重新核验同 SHA 运行，不把本次证明改标为其他源码。此前 readiness/bootstrap/recovery 失败完整保留，见[验收台账](<ACCEPTANCE.md>)；下面 104/93 条结果均为当时的历史范围。
 
-## 实际发布
+## GitHub 源码公开（不是 Mooncakes 发行）
 
 用户给出的正确仓库是 [bzf0654-coder/moonunleash-](https://github.com/bzf0654-coder/moonunleash-)（名称末尾有连字符）。公开 API 先确认 owner/public，分支列表与 SSH 远程引用再确认空仓库后，才添加 origin 并普通 push main；没有 force，也未改动已有 moonshop。
 

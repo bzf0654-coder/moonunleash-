@@ -4,7 +4,7 @@
 
 ## Entry points and boundary
 
-- [Acceptance workflow](../.github/workflows/real-server.yml): automatic push, pull-request and manual dispatch; independent Linux `wasm` and Linux `native` jobs.
+- [Acceptance workflow](<https://github.com/bzf0654-coder/moonunleash-/blob/main/.github/workflows/real-server.yml>): automatic push, pull-request and manual dispatch; independent Linux `wasm` and Linux `native` jobs.
 - [Control-plane runner](../tools/real-server.mjs): no npm dependencies; requires Node 24, Docker and an installed Moon toolchain. Creates its own network, ephemeral PostgreSQL and fixed Unleash container; tears down only its own generated names.
 - [Registry verifier](../tools/server-provenance.mjs): can also run independently. Fetches and verifies raw content bytes, not reformatted JSON hashes.
 - [Moon acceptance package](../cmd/server-acceptance/moon.pkg) and [Moon acceptance program](../cmd/server-acceptance/main.mbt): one `with_client` scope and one real `Client` throughout all scenarios for each target.
