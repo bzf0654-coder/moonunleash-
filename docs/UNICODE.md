@@ -20,7 +20,7 @@ UTF8 选择另有官方仓库实现先例：Rust SDK0.15.0 的[发布包 VCS 身
 
 ## 独立参考链与供应链
 
-独立环境由 [package manifest](<../tools/hash-reference/package.json>)、[npm configuration](<../tools/hash-reference/.npmrc>) 和 [独立锁文件](<../tools/hash-reference/pnpm-lock.yaml>) 定义；不复用或修改 [旧 oracle 锁文件](<../tools/reference/pnpm-lock.yaml>)。
+独立环境由 [package manifest](<../tools/hash-reference/package.json>)、[npm configuration（源码仓库中的开发配置）](<https://github.com/bzf0654-coder/moonunleash-/blob/main/tools/hash-reference/.npmrc>) 和 [独立锁文件](<../tools/hash-reference/pnpm-lock.yaml>) 定义；不复用或修改 [旧 oracle 锁文件](<../tools/reference/pnpm-lock.yaml>)。
 
 | 用途 | 固定包 | 实现及注意事项 |
 |---|---|---|

@@ -3,7 +3,7 @@
 ## 2026-12-04：Mooncakes 发行准备，尚未公开发行
 
 - 模块名按用户确认保留为 `moonunleash/sdk`，目标版本 `0.1.0`。**当前仍不能把它作为已从 Mooncakes 安装验证的 SDK 推荐。** GitHub 源码公开、CI 成功和项目已报名，均不等于注册表发行完成。
-- 官方 `moon package --list` 和 `moon package` 已成功生成本地 ZIP；没有上传。对实际归档的检查发现，默认未打包的 `.github` 目录造成三处文档断链；这些链接现改为公开 GitHub 源码地址，不为保留链接而把开发配置装入发行包。
+- 官方 `moon package --list` 和 `moon package` 已成功生成本地 ZIP；没有上传。实际归档检查先发现默认省略 `.github` 目录造成三处文档断链；首份改包复验又发现 Unicode 说明指向未打包的 `.npmrc`。全量扫描确认该改包仅剩这一处断链，四处链接均已改为公开 GitHub 源码地址；保留首份改包的失败记录，不为保留链接而把开发配置装入发行包。
 - 本轮最近一次官方 `moon whoami` 输出为 `Not logged in`。此前 `moon publish --dry-run` 明确要求注册表登录；未取得有效登录前不重复发布。网站截图中的其他账号登录，不能证明拥有 `moonunleash` 命名空间发布权限。用户需在本机完成有权账号的注册/登录，不在聊天、源码或发行证据中提交密码、验证码或 Token。
 - 归档消费者使用本地解压的 SDK，只是离线验证，不是公共注册表安装证据。独立消费者已在 wasm、wasm-gc、JS 上以 `--jobs 1 --deny-warn` 编译运行成功，均检查已启用开关、缺失开关和显式 fallback 三项断言；native 仅严格类型检查通过，未运行 Windows native 可执行文件。这也不是在线传输或真实 Unleash 重验。首轮消费者遗漏 `fn main raise` 的脚本错误及随后 Windows“页面文件太小”的构建失败均保留，未改记为通过。
 - 无本地 SDK 成员覆盖的独立注册表消费者已尝试 `moon add moonunleash/sdk@0.1.0`。首试因 Git 本机代理连接失败而无法同步索引，这个网络错误本身不证明缺包；后续仅对子进程禁用该失效代理，未改全局配置或关闭 TLS 校验，官方 CLI 成功更新索引后明确返回 `module moonunleash/sdk was not found in the registry`。因此仍未完成公共安装。完整发行验收须实际发布成功、官方版本可见，再由独立消费者从注册表下载、构建并运行。
