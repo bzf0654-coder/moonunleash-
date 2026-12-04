@@ -226,11 +226,8 @@ pub fn Snapshot::parse(source : String) -> Snapshot raise {
 
 ///|
 pub fn Context::parse(source : String) -> Context raise {
-  let data = @json.parse(
-    source,
-    max_nesting_depth=32,
-    reject_duplicate_keys=true,
-  )
+  require_json_depth(source, 32)
+  let data = @json.parse(source, reject_duplicate_keys=true)
   require_object(data, "context")
   match field(data, "properties") {
     Null | Object(_) => ()

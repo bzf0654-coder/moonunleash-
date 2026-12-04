@@ -2,16 +2,47 @@
 // Shared structural validation for full responses and atomic delta events.
 
 ///|
+// Keep the SDK input budget independent of core's parser: newer core switches
+// to stack-safe parsing at max_nesting_depth instead of rejecting deeper JSON.
+// Count containers (including empty ones), with the root container at depth 1.
+// This is not a syntax validator; malformed JSON is still rejected by parse.
+fn require_json_depth(source : String, limit : Int32) -> Unit raise ConfigError {
+  let mut depth = 0
+  let mut in_string = false
+  let mut escaped = false
+  for c in source {
+    if in_string {
+      if escaped {
+        escaped = false
+      } else if c == '\\' {
+        escaped = true
+      } else if c == '"' {
+        in_string = false
+      }
+    } else {
+      match c {
+        '"' => in_string = true
+        '{' | '[' => {
+          if depth >= limit {
+            raise Invalid("JSON nesting exceeds \{limit} levels")
+          }
+          depth = depth + 1
+        }
+        '}' | ']' => if depth > 0 { depth = depth - 1 }
+        _ => ()
+      }
+    }
+  }
+}
+
+///|
 fn parse_configuration(source : String) -> @json.Json raise {
   if source.length() > 8 * 1024 * 1024 ||
     @utf8.encode(source).length() > 8 * 1024 * 1024 {
     raise Invalid("response exceeds 8 MiB UTF-8 budget")
   }
-  let root = @json.parse(
-    source,
-    max_nesting_depth=64,
-    reject_duplicate_keys=true,
-  )
+  require_json_depth(source, 64)
+  let root = @json.parse(source, reject_duplicate_keys=true)
   require_object(root, "state")
   root
 }
