@@ -9,7 +9,7 @@
 //   "moonbitlang/x@0.4.6",
 // }
 
-name = "moonunleash/sdk"
+name = "bzf0654-coder/sdk"
 
 version = "0.1.0"
 

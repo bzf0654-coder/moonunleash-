@@ -176,7 +176,7 @@ fn http_transport(options : Options) -> Transport {
         if bytes.length() > options.max_response_bytes - buffer.length() {
           raise @sdk.ConfigError::Invalid("HTTP response body budget exceeded")
         }
-        buffer.write_bytes(bytes)
+        buffer.write_bytesview(bytes)
       }
       {
         status: header.code,

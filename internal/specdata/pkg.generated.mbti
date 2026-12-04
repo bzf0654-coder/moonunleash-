@@ -1,5 +1,5 @@
 // Generated using `moon info`, DON'T EDIT IT
-package "moonunleash/sdk/internal/specdata"
+package "bzf0654-coder/sdk/internal/specdata"
 
 // Values
 pub fn revision() -> String

@@ -1,7 +1,7 @@
 #cfg(target="wasm")
 import {
-  "moonunleash/sdk",
-  "moonunleash/sdk/online",
+  "bzf0654-coder/sdk",
+  "bzf0654-coder/sdk/online",
   "moonbitlang/core/env",
   "moonbitlang/core/async",
   "moonbitlang/core/json",

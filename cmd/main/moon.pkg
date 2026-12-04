@@ -1,5 +1,5 @@
 import {
-  "moonunleash/sdk",
+  "bzf0654-coder/sdk",
   "moonbitlang/core/json",
 }
 

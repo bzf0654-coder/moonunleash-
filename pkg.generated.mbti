@@ -1,5 +1,5 @@
 // Generated using `moon info`, DON'T EDIT IT
-package "moonunleash/sdk"
+package "bzf0654-coder/sdk"
 
 import {
   "moonbitlang/core/debug",

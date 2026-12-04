@@ -1,6 +1,6 @@
 import {
-  "moonunleash/sdk",
-  "moonunleash/sdk/internal/specdata",
+  "bzf0654-coder/sdk",
+  "bzf0654-coder/sdk/internal/specdata",
   "moonbitlang/core/json",
   "moonbitlang/core/env",
 }

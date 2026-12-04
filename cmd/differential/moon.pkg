@@ -1,6 +1,6 @@
 #cfg(target="js")
 import {
-  "moonunleash/sdk",
+  "bzf0654-coder/sdk",
   "moonbitlang/core/env",
   "moonbitlang/core/json",
 }
