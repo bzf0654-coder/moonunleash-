@@ -1,16 +1,16 @@
 ///|
 /// Single-owner state machine. All timestamps are monotonic milliseconds.
 /// This type does not start tasks or perform I/O and is not OS-thread-safe.
-pub struct SnapshotStore {
-  priv mut snapshot : Snapshot?
-  priv mut generation : Int64
-  priv mut verified_at : Int64?
-  priv mut origin : String
-  priv mut last_error : String?
-  priv mut failures : Int32
-  priv mut closed : Bool
-  priv stale_after_ms : Int64
-  priv max_stale_ms : Int64?
+struct SnapshotStore {
+  mut snapshot : Snapshot?
+  mut generation : Int64
+  mut verified_at : Int64?
+  mut origin : String
+  mut last_error : String?
+  mut failures : Int32
+  mut closed : Bool
+  stale_after_ms : Int64
+  max_stale_ms : Int64?
 }
 
 ///|

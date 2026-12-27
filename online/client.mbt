@@ -12,19 +12,19 @@ pub(all) struct Transport {
 }
 
 ///|
-pub struct Options {
-  priv base_url : String
-  priv app_name : String
-  priv environment : String
-  priv token : String
-  priv refresh_ms : Int32
-  priv timeout_ms : Int32
-  priv max_response_bytes : Int32
-  priv stale_after_ms : Int64
-  priv max_stale_ms : Int64?
-  priv instance_id : String?
-  priv metrics_ms : Int32
-  priv disable_metrics : Bool
+struct Options {
+  base_url : String
+  app_name : String
+  environment : String
+  token : String
+  refresh_ms : Int32
+  timeout_ms : Int32
+  max_response_bytes : Int32
+  stale_after_ms : Int64
+  max_stale_ms : Int64?
+  instance_id : String?
+  metrics_ms : Int32
+  disable_metrics : Bool
 }
 
 ///|
@@ -195,25 +195,25 @@ pub fn Transport::http(options : Options) -> Transport {
 }
 
 ///|
-pub struct Client {
-  priv options : Options
-  priv transport : Transport
-  priv store : @sdk.SnapshotStore
-  priv mut etag : String?
-  priv mut registered : Bool
-  priv mut registering : Bool
-  priv mut refreshing : Bool
-  priv mut closed : Bool
-  priv mut last_clock : Int64
-  priv mut poll_task : @async.Task[Unit]?
-  priv instance_id : String
-  priv metrics : @sdk.Metrics
-  priv mut flushing_metrics : Bool
-  priv mut metrics_task : @async.Task[Unit]?
-  priv mut registration_status : Int32?
-  priv mut poll_status : Int32?
-  priv mut metrics_status : Int32?
-  priv mut metrics_error : String?
+struct Client {
+  options : Options
+  transport : Transport
+  store : @sdk.SnapshotStore
+  mut etag : String?
+  mut registered : Bool
+  mut registering : Bool
+  mut refreshing : Bool
+  mut closed : Bool
+  mut last_clock : Int64
+  mut poll_task : @async.Task[Unit]?
+  instance_id : String
+  metrics : @sdk.Metrics
+  mut flushing_metrics : Bool
+  mut metrics_task : @async.Task[Unit]?
+  mut registration_status : Int32?
+  mut poll_status : Int32?
+  mut metrics_status : Int32?
+  mut metrics_error : String?
 }
 
 ///|

@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "bzf0654-coder/sdk"
 
 import {
@@ -24,9 +24,7 @@ pub(all) struct BatchDecision {
   stale : Bool
 }
 
-pub struct Context {
-  // private fields
-}
+type Context
 pub fn Context::new(user_id? : String) -> Self
 pub fn Context::parse(String) -> Self raise
 pub fn Context::with_defaults(Self, String, environment? : String) -> Self
@@ -46,9 +44,7 @@ pub(all) struct EvaluatedDecision {
   stale : Bool
 }
 
-pub struct Metrics {
-  // private fields
-}
+type Metrics
 pub fn Metrics::acknowledge(Self) -> Unit
 pub fn Metrics::count(Self, String, Bool, variant? : String) -> Unit
 pub fn Metrics::new(Int64) -> Self raise ConfigError
@@ -60,9 +56,7 @@ pub(all) struct Payload {
   value : String
 }
 
-pub struct Snapshot {
-  // private fields
-}
+type Snapshot
 pub fn Snapshot::apply_delta(Self, String) -> Self raise
 pub fn Snapshot::delta_event_id(Self) -> Int64?
 pub fn Snapshot::evaluate(Self, String, Context, fallback? : Bool, random? : () -> Double) -> Decision
@@ -72,9 +66,7 @@ pub fn Snapshot::is_enabled(Self, String, Context, fallback? : Bool) -> Bool
 pub fn Snapshot::parse(String) -> Self raise
 pub fn Snapshot::size(Self) -> Int32
 
-pub struct SnapshotStore {
-  // private fields
-}
+type SnapshotStore
 pub fn SnapshotStore::apply_delta(Self, String, Int64) -> Int64 raise
 pub fn SnapshotStore::close(Self) -> Unit
 pub fn SnapshotStore::delta_event_id(Self) -> Int64?

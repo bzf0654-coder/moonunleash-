@@ -31,16 +31,16 @@ pub extend Decision with Eq::{equal, not_equal}
 
 ///|
 /// Private owned JSON: callers cannot mutate installed configuration.
-pub struct Snapshot {
-  priv features : Map[String, @json.Json]
-  priv segments : Map[String, Array[@json.Json]]
-  priv regexes : Map[String, @regexp.Regexp?]
-  priv cursor : Int64?
+struct Snapshot {
+  features : Map[String, @json.Json]
+  segments : Map[String, Array[@json.Json]]
+  regexes : Map[String, @regexp.Regexp?]
+  cursor : Int64?
 }
 
 ///|
-pub struct Context {
-  priv data : @json.Json
+struct Context {
+  data : @json.Json
 }
 
 ///|

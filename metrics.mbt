@@ -5,13 +5,13 @@
 /// Single-owner telemetry accumulator; no I/O, scheduling, or OS-thread safety.
 /// A frozen pending string and a separate bounded active bucket are retained.
 /// Invalid or excess names silently omit telemetry, not evaluation results.
-pub struct Metrics {
-  priv mut active : Map[String, (Int64, Int64, Map[String, Int64])]
-  priv mut variant_pairs : Int32
-  priv started : String
-  priv mut start_ms : Int64
-  priv mut last_prepare_ms : Int64
-  priv mut pending : String?
+struct Metrics {
+  mut active : Map[String, (Int64, Int64, Map[String, Int64])]
+  mut variant_pairs : Int32
+  started : String
+  mut start_ms : Int64
+  mut last_prepare_ms : Int64
+  mut pending : String?
 }
 
 ///|
