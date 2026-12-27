@@ -11,9 +11,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest]
+        # MoonBit's Darwin toolchain needs arm64. Keep the image explicit
+        # so a change to the latest runner does not change the test platform.
+        os: [windows-latest, macos-15]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v7.1.0
@@ -47,3 +49,8 @@ jobs:
         run: moon test --target wasm-gc --release --deny-warn
       - name: Run README example
         run: moon run cmd/rollout --target wasm-gc --deny-warn
+      - name: Verify configuration comparison from the published SDK
+        working-directory: tools/playground
+        run: |
+          moon test --target wasm-gc --release --deny-warn
+          moon run cmd/compare --target wasm-gc --deny-warn -- --example
