@@ -17,7 +17,7 @@ const server = createServer((req, res) => {
       try {
         const data = JSON.parse(body);
         const strategies = ['default', 'flexibleRollout', 'gradualRolloutRandom', 'gradualRolloutSessionId', 'gradualRolloutUserId', 'remoteAddress', 'userWithId'];
-        if (typeof data.appName !== 'string' || typeof data.instanceId !== 'string' || !data.instanceId.startsWith('moon-') || data.sdkVersion !== 'moonunleash:0.1.0' || typeof data.interval !== 'number' || data.interval <= 0 || typeof data.started !== 'string' || !Number.isFinite(Date.parse(data.started)) || Math.abs(Date.parse(data.started) - Date.now()) > 60000 || !Array.isArray(data.strategies) || JSON.stringify([...data.strategies].sort()) !== JSON.stringify(strategies)) throw Error('registration schema');
+        if (typeof data.appName !== 'string' || typeof data.instanceId !== 'string' || !data.instanceId.startsWith('moon-') || data.sdkVersion !== 'moonunleash:0.2.0' || typeof data.interval !== 'number' || data.interval <= 0 || typeof data.started !== 'string' || !Number.isFinite(Date.parse(data.started)) || Math.abs(Date.parse(data.started) - Date.now()) > 60000 || !Array.isArray(data.strategies) || JSON.stringify([...data.strategies].sort()) !== JSON.stringify(strategies)) throw Error('registration schema');
         registered++; res.writeHead(202).end();
       } catch { res.writeHead(400).end(); }
     });

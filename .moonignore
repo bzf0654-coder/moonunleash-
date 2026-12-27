@@ -1,0 +1,21 @@
+# Public library, compiler interfaces and original notices only.
+# The full test corpus, release evidence and deployment tools live on GitHub.
+/*
+!/*.mbt
+/*_test.mbt
+/*_wbtest.mbt
+!/moon.mod
+!/moon.pkg
+!/pkg.generated.mbti
+!/README.mbt.md
+!/LICENSE
+!/NOTICE
+!/online/
+/online/*
+!/online/client.mbt
+!/online/moon.pkg
+!/online/pkg.generated.mbti
+!/third_party/
+/third_party/*
+!/third_party/moonbitlang-regexp/
+!/third_party/unleash-node-sdk/

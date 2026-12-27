@@ -11,9 +11,9 @@
 
 name = "bzf0654-coder/sdk"
 
-version = "0.1.0"
+version = "0.2.0"
 
-readme = "README.md"
+readme = "README.mbt.md"
 
 repository = "https://github.com/bzf0654-coder/moonunleash-"
 
@@ -23,7 +23,7 @@ keywords = [ "unleash", "feature-flags", "sdk", "rollout" ]
 
 preferred_target = "wasm"
 
-description = "MoonBit-native Unleash evaluation core and explicitly scoped server-side SDK"
+description = "Unleash feature flags, consistent batch variants, snapshots and bounded server-side polling for MoonBit"
 
 import {
   "moonbitlang/regexp@0.3.7",

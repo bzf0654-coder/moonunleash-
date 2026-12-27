@@ -218,7 +218,7 @@ async function observe(event) {
     assert.equal(event.method, 'POST'); assert.equal(event.status, 202);
     const data = JSON.parse(event.requestBody);
     assert.equal(data.appName, appName); assert.equal(data.instanceId, instanceId);
-    assert.equal(data.sdkVersion, 'moonunleash:0.1.0');
+    assert.equal(data.sdkVersion, 'moonunleash:0.2.0');
     assert.equal(data.interval, 0.1); assert.ok(data.strategies.includes('remoteAddress'));
     assert.equal(typeof data.started, 'string'); assert.ok(Number.isFinite(Date.parse(data.started)));
     state.registrations.push(event);
@@ -289,7 +289,7 @@ async function operation(op, body) {
       assert.equal(state.registrations.length, 1);
       await until('registered instance persisted', async () => {
         const data = await admin(`/api/admin/metrics/instances/${encodeURIComponent(appName)}/environment/${environment}`);
-        return data.instances.some(i => i.instanceId === instanceId && i.sdkVersion === 'moonunleash:0.1.0' && typeof i.clientIp === 'string');
+        return data.instances.some(i => i.instanceId === instanceId && i.sdkVersion === 'moonunleash:0.2.0' && typeof i.clientIp === 'string');
       });
       break;
     case 'recommendation':

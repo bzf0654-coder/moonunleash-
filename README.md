@@ -2,7 +2,11 @@
 
 **用 MoonBit 接入成熟的 Unleash 功能开关平台。** 本地评估、稳定灰度、实验变体和可解释的故障行为，不再造管理后台。
 
-> 开发预览版；非 Unleash 官方 SDK。已验证明确范围内的兼容性，不是完整兼容或生产就绪声明。模块名 `bzf0654-coder/sdk@0.1.0` 已发布到 Mooncakes，可用 `moon add bzf0654-coder/sdk@0.1.0` 从公共注册表安装并已通过独立消费者验证；仍非 Unleash 官方认可或生产就绪认证。
+[十二月交付与复现](docs/DECEMBER.md) · [批量决策](docs/RESOLUTION.md) · [Mooncakes](https://mooncakes.io/docs/bzf0654-coder/sdk) · [SDK CI](https://github.com/bzf0654-coder/moonunleash-/actions/workflows/ci.yml) · [真实服务](https://github.com/bzf0654-coder/moonunleash-/actions/workflows/real-server.yml)
+
+**0.2.0 新功能**　一次 `resolve_many` 返回开关、原因、变体和 payload。子功能与父开关共用同一次分流结果。例如推荐模型分到 treatment 时，依赖该变体的预览入口才会开启。先运行 `moon run cmd/rollout --target wasm-gc` 即可看到企业与免费套餐、无效配置和回滚的差别。
+
+在自己的模块运行 `moon add bzf0654-coder/sdk@0.2.0`。导入方式与可执行测试见[库用法](README.mbt.md)。已安装 0.1.0 的用户可保留原有布尔判定接口。本文描述开源社区移植的支持范围，未取得 Unleash 官方 SDK 认证。
 
 **已发现的互操作限制：**与固定 Node SDK 6.12.2 比较，4608 个 ASCII 共同样本一致；48 个 Unicode 分桶诊断中有 **20 个不一致**，来自不同字符串编码路径。非 ASCII 的分组、身份或全局变体开关名可能改变人群分配；不能承诺与该 SDK 无差异迁移。原20差异仍完整保留；固定规范未明确裁定 Unicode hash 编码。本实现选择无归一化 UTF8，经双独立参考冻结并与固定 Rust 实现先例核对，详见[Unicode 裁定与原始差异](<docs/UNICODE.md>)及[差分诊断](<docs/DIFFERENTIAL_RESULTS.md>)。
 
@@ -27,10 +31,15 @@ MoonBit 服务需要与 Go/Java/Node 服务共享已有的发布规则，而不�
 
 ## 快速运行（从源码）
 
-已验证工具链：本地 Moon CLI `0.1.20261104 (940aa18)` / moonc `v0.10.20+65efd5b93`；四后端云端 Moon `0.1.20261119 (738607b)` / moonc `v0.10.22+124d61d05`（以实际运行 annotation 为准，不由 stable 标签推断）。
+使用 [MoonBit](https://www.moonbitlang.com/download/) 和 Node.js 24。十二月复查使用 Moon CLI `0.1.20261218`、moonc `v1.0.0-rc3+59b6157b9`。全新克隆先运行 `moon update`，以便解析 `moonbitlang/regexp@0.3.7`。
 
 ```sh
+git clone https://github.com/bzf0654-coder/moonunleash-.git
+cd moonunleash-
+moon update
 moon check --deny-warn --target wasm
+moon build --release --target wasm-gc --deny-warn
+moon run cmd/rollout --target wasm-gc
 moon test --deny-warn --target wasm
 moon test --deny-warn --target wasm-gc
 moon test --deny-warn --target js
@@ -39,14 +48,16 @@ moon run cmd/main --target wasm-gc
 
 最后一条运行[离线示例](<cmd/main/main.mbt>)，不需要服务器、Token、Docker 或 npm 包，输出用户分桶和变体的 JSON。
 
-| 后端 | 当前证据 |
+以下为早期版本记录，十二月的检查命令及证据入口见[本期验收](docs/DECEMBER.md)。
+
+| 后端 | 历史证据 |
 |---|---|
 | wasm | 本地 96/96 项测试；全部 294/294 条官方规范 |
 | wasm-gc | 本地 81/81 项测试、294/294 条；在线适配不支持此后端 |
 | JavaScript | 本地 81/81 项测试、294/294 条；在线适配尚未提供 |
 | native | Linux 云端严格检查/测试、离线示例与 294/294 条已通过；Windows 本地仍仅类型检查 |
 
-**固定范围技术验收已通过：**源码 `1f5cc6378948d1ac04655c64871e24d6bfbab665` 的[四目标 SDK CI](https://github.com/bzf0654-coder/moonunleash-/actions/runs/44690815957)各为 **22 组 / 294 Pass / 0 Fail / 0 NotRun**、24 项哈希通过；同 SHA 的[真实 Unleash v7.4.0 验收](https://github.com/bzf0654-coder/moonunleash-/actions/runs/44690815719)在 wasm、Linux native 均 **PASS**，包括注册、200/304、配置更新、策略变体/依赖、同客户端断线恢复、两次 metrics 入库读回及申请书 7 项真实快照判定。[SDK 公开证明](<artifacts/ci-run-44690815957.json>)与[真服务公开证明](<artifacts/ci-run-44690815719.json>)分别核验当前运行摘要、报告哈希、工具链与非空同 SHA 产物元数据；未下载原始产物归档。
+**旧版固定范围的技术验证**　源码 `1f5cc6378948d1ac04655c64871e24d6bfbab665` 的[四目标 SDK CI](https://github.com/bzf0654-coder/moonunleash-/actions/runs/44690815957)各为 **22 组 / 294 Pass / 0 Fail / 0 NotRun**、24 项哈希通过；同 SHA 的[真实 Unleash v7.4.0 验收](https://github.com/bzf0654-coder/moonunleash-/actions/runs/44690815719)在 wasm、Linux native 均 **PASS**，包括注册、200/304、配置更新、策略变体/依赖、同客户端断线恢复、两次 metrics 入库读回及申请书 7 项真实快照判定。[SDK 公开证明](<artifacts/ci-run-44690815957.json>)与[真服务公开证明](<artifacts/ci-run-44690815719.json>)分别核验当前运行摘要、报告哈希、工具链与非空同 SHA 产物元数据；未下载原始产物归档。
 
 测试项数量包含 suite runner，每个 runner 内有多条官方断言，不能把 96 项解释为 96 条官方规范用例。全部 24 项上游 SHA-256 校验仍通过。完整版本与限制见[构建状态](<docs/BUILD_STATUS.md>)、[范围清单](<docs/COMPATIBILITY_SCOPE.md>)及[完整验收账](<docs/ACCEPTANCE.md>)。
 
@@ -108,12 +119,8 @@ node tools/generate-fixtures.mjs
 
 该脚本先校验哈希，再生成绑定和全量清单。需要重新下载固定来源时运行 `node tools/fetch-spec.mjs`。不要修改上游预期结果以使测试通过。
 
-## 项目状态与许可
+## 开发历史与许可
 
-[一页项目说明](<docs/APPLICATION_ONE_PAGE.md>)、[官方要求核对](<docs/OFFICIAL_REQUIREMENTS.md>)及[开发历程](<docs/DEVELOPMENT_STORY.md>)已备草稿；用户提供的实际公开目标为 [bzf0654-coder/moonunleash-](https://github.com/bzf0654-coder/moonunleash-)（末尾有连字符），已核验空引用后完成首推，源码和历史已公开；不改动已有 moonshop。此前不带末尾连字符的地址返回 404，并非当前目标。用户已确认项目报名；这与 Mooncakes 账号授权和模块发行是独立事项，也不代表已获得 MoonBit 或 Unleash 官方认可。当前适用的是十一月黑客松，不能混用 2—4 月旧赛事的提交次数与支持金额要求。
+[十二月交付](docs/DECEMBER.md)列出本期变更与复现命令。[早期发布记录](docs/PUBLICATION_STATUS.md)、[开发历程](docs/DEVELOPMENT_STORY.md)和[历次验收台账](docs/ACCEPTANCE.md)保留旧版本及失败记录。
 
-**历史 M1 策略级变体增量通过了 [SDK checks #5](https://github.com/bzf0654-coder/moonunleash-/actions/runs/44337305293)**，验证源码提交 `25b13135f5cf9ed01c460dd3e587ab44ab9d5756`。四目标的检查、测试、104 条规范校验和离线示例均成功，JS 还执行新增变体差分；[本轮公开 API 证据](<artifacts/ci-run-44337305293.json>)记录同 SHA 的四份产物元数据，未下载或冒称审读产物内容。
-
-[CI 配置](<https://github.com/bzf0654-coder/moonunleash-/blob/main/.github/workflows/ci.yml>)覆盖四后端矩阵并上传本次运行产生的报告，不冒用仓库里已有的历史摘要。**源码已公开；修复后的 [SDK checks #3](https://github.com/bzf0654-coder/moonunleash-/actions/runs/44096693547) 四目标全部通过**，验证提交为 `9bd4255`。前两轮 wasm/native 的实际失败及实验性 HTTP API 迁移过程均保留，详见[发布与 CI 记录](<docs/PUBLICATION_STATUS.md>)。 CI 暂随官方稳定工具链并记录实际版本，本地已验证的精确版本见上文；历史发行标签尚未验证，不捏造可用的固定下载地址。
-
-[Apache-2.0](<LICENSE>)；上游资料、算法来源及 AI 辅助说明见[第三方声明](<THIRD_PARTY.md>)。
+采用 [Apache-2.0](LICENSE)。原项目链接、移植范围、第三方许可与 AI 辅助说明见[第三方声明](THIRD_PARTY.md)及 [NOTICE](NOTICE)。

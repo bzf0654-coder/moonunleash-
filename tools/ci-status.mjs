@@ -27,7 +27,7 @@ if(run.status==='completed'){
   if(run.conclusion!=='success' || report.jobs.length!==targets.length || targets.some(t=>!report.jobs.some(j=>j.name===jobName(t) && j.conclusion==='success')))throw Error('CI did not complete successfully across all required target jobs; evidence retained');
   for(const t of targets){
     const job=report.jobs.find(j=>j.name===jobName(t));
-    const stages=mode==='sdk'?['Type check and test','Generate and validate per-case conformance report','Run offline example',...(t==='wasm'?['Real HTTP fault smoke (controlled server, not Unleash)']:[]),...(t==='js'?['Verify frozen independent Unicode golden and generated regressions','Common-profile differential and explicit Unicode diagnostics']:[])]:['Record actual toolchain and environment','Resolve declared Moon dependencies','Execute actual SDK against isolated pinned server'];
+    const stages=mode==='sdk'?['Type check and test','Release build','Generate and validate per-case conformance report','Run offline example',...(t==='wasm'?['Check public interfaces','Real HTTP fault smoke (controlled server, not Unleash)']:[]),...(t==='js'?['Test published interface from the local ZIP','Verify frozen independent Unicode golden and generated regressions','Common-profile differential and explicit Unicode diagnostics']:[])]:['Record actual toolchain and environment','Resolve declared Moon dependencies','Execute actual SDK against isolated pinned server'];
     if(stages.some(name=>!job.steps.some(s=>s.name===name && s.status==='completed' && s.conclusion==='success')))throw Error(`Missing successful acceptance step for ${t}; evidence retained`);
   }
   const wanted=targets.map(t=>mode==='sdk'?`verification-${t}`:`real-unleash-7.4.0-${t}-${runId}-${run.run_attempt}`);

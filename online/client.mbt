@@ -1,4 +1,7 @@
 ///|
+let sdk_version : String = "moonunleash:0.2.0"
+
+///|
 pub(all) struct Response {
   status : Int32
   body : String
@@ -151,7 +154,7 @@ fn http_transport(options : Options) -> Transport {
         (@http.CaseInsensitiveString("Authorization"), options.token),
         (@http.CaseInsensitiveString("Accept"), "application/json"),
         (@http.CaseInsensitiveString("UNLEASH-APPNAME"), options.app_name),
-        (@http.CaseInsensitiveString("UNLEASH-SDK"), "moonunleash:0.1.0"),
+        (@http.CaseInsensitiveString("UNLEASH-SDK"), sdk_version),
       ])
       if etag is Some(value) {
         headers[@http.CaseInsensitiveString("If-None-Match")] = value
@@ -298,7 +301,7 @@ async fn Client::register(self : Client) -> Bool {
     Map([
       ("appName", @json.Json::string(self.options.app_name)),
       ("instanceId", @json.Json::string(self.instance_id)),
-      ("sdkVersion", @json.Json::string("moonunleash:0.1.0")),
+      ("sdkVersion", @json.Json::string(sdk_version)),
       // Fixed server v7.4.0's documented interval is feature polling seconds.
       (
         "interval",
@@ -569,7 +572,7 @@ pub async fn Client::flush_metrics(self : Client) -> Bool {
       Map([
         ("appName", @json.Json::string(self.options.app_name)),
         ("instanceId", @json.Json::string(self.instance_id)),
-        ("sdkVersion", @json.Json::string("moonunleash:0.1.0")),
+        ("sdkVersion", @json.Json::string(sdk_version)),
         ("bucket", @json.parse(bucket)),
       ]),
     )
