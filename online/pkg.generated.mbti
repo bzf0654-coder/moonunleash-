@@ -26,6 +26,7 @@ pub fn Client::last_registration_status(Self) -> Int32?
 pub fn Client::metrics_error(Self) -> String?
 pub fn Client::new(Options, transport? : Transport) -> Self raise
 pub async fn Client::refresh(Self) -> Bool
+pub fn Client::resolve_many(Self, Array[String], @sdk.Context) -> @sdk.ResolvedBatch
 pub fn Client::status(Self) -> @sdk.Status
 pub async fn Client::wait_ready(Self, timeout_ms? : Int32) -> Unit
 

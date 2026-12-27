@@ -424,7 +424,7 @@ fn Client::count(
 }
 
 ///|
-/// One public boolean decision counts one yes/no; only get_variant counts variants.
+/// A boolean decision records one yes/no and no variant.
 pub fn Client::evaluate(
   self : Client,
   name : String,
@@ -469,6 +469,32 @@ pub fn Client::evaluate_many(
     self.count(names[i], decision.enabled)
   }
   result
+}
+
+///|
+/// Resolve all requested features and variants against one revision. Each
+/// public result counts once, including duplicates. Parent lookups are private.
+pub fn Client::resolve_many(
+  self : Client,
+  names : Array[String],
+  ctx : @sdk.Context,
+) -> @sdk.ResolvedBatch {
+  let batch = self.store.resolve_many(
+    names,
+    ctx.with_defaults(
+      self.options.app_name,
+      environment=self.options.environment,
+    ),
+    self.now(),
+  )
+  for result in batch.results {
+    self.count(
+      result.name,
+      result.decision.enabled,
+      variant=result.variant.name,
+    )
+  }
+  batch
 }
 
 ///|

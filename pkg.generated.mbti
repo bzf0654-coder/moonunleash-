@@ -56,6 +56,18 @@ pub(all) struct Payload {
   value : String
 }
 
+pub(all) struct Resolution {
+  name : String
+  decision : Decision
+  variant : Variant
+}
+
+pub(all) struct ResolvedBatch {
+  results : Array[Resolution]
+  generation : Int64
+  stale : Bool
+}
+
 type Snapshot
 pub fn Snapshot::apply_delta(Self, String) -> Self raise
 pub fn Snapshot::delta_event_id(Self) -> Int64?
@@ -64,6 +76,7 @@ pub fn Snapshot::from_delta(String) -> Self raise
 pub fn Snapshot::get_variant(Self, String, Context, random? : () -> Double) -> Variant
 pub fn Snapshot::is_enabled(Self, String, Context, fallback? : Bool) -> Bool
 pub fn Snapshot::parse(String) -> Self raise
+pub fn Snapshot::resolve_many(Self, Array[String], Context, random? : () -> Double) -> Array[Resolution]
 pub fn Snapshot::size(Self) -> Int32
 
 type SnapshotStore
@@ -78,6 +91,7 @@ pub fn SnapshotStore::install(Self, String, Int64, origin? : String) -> Int64 ra
 pub fn SnapshotStore::invalidate_clock(Self) -> Unit
 pub fn SnapshotStore::new(stale_after_ms? : Int64, max_stale_ms? : Int64) -> Self raise ConfigError
 pub fn SnapshotStore::record_failure(Self, String) -> Unit
+pub fn SnapshotStore::resolve_many(Self, Array[String], Context, Int64, random? : () -> Double) -> ResolvedBatch
 pub fn SnapshotStore::revalidate(Self, Int64) -> Unit raise ConfigError
 pub fn SnapshotStore::status(Self, Int64) -> Status
 

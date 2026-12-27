@@ -109,6 +109,18 @@ pub fn Snapshot::get_variant(
   let (decision, strategy) = self.evaluate_with_strategy(
     name, ctx, false, random,
   )
+  self.variant_for(name, ctx, random, decision, strategy)
+}
+
+///|
+fn Snapshot::variant_for(
+  self : Snapshot,
+  name : String,
+  ctx : Context,
+  random : () -> Double,
+  decision : Decision,
+  strategy : @json.Json?,
+) -> Variant {
   let enabled = decision.enabled
   let disabled = Variant::{
     name: "disabled",

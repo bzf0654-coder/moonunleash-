@@ -9,6 +9,7 @@ Only calls on the online `Client` collect telemetry. Pure `Snapshot` / `Snapshot
 - `is_enabled` and `evaluate`: one `yes` or `no` for that requested name.
 - `evaluate_many`: one `yes` or `no` for each requested array entry, including repeated names. The original same-generation evaluation contract is retained.
 - `get_variant`: one boolean observation using `feature_enabled`, plus one observation for the returned variant name, including `disabled`.
+- `resolve_many`: one boolean and one variant observation for each requested position. The batch shares assignments for duplicate names and common parents. Only explicit positions are counted. Calling this method on the snapshot or the store emits no metrics.
 - Internal dependency/parent evaluations do not create extra counters.
 - Fallback evaluations before readiness, missing features, and stale-state evaluations are counted according to their public results. Calls after close do not add counters.
 

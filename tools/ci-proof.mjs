@@ -25,6 +25,15 @@ export function validateProof(proof, mode, target, sha) {
     assert.equal(proof.registrations, 1);
     assert.equal(proof.acceptedMetrics, 2);
     assert.equal(proof.recommendationCases, 7, 'all proposal decisions must use real server snapshots');
+    const generation = proof.resolvedBatch?.generation;
+    assert.ok(Number.isSafeInteger(generation) && generation > 0, 'installed resolution generation');
+    assert.deepEqual(proof.resolvedBatch, {
+      generation, stale: false, names: ['ci-child', 'ci-parent'],
+      variants: [
+        { name: 'gold', enabled: true, feature_enabled: true, payload: 'child-gold' },
+        { name: 'blue', enabled: true, feature_enabled: true, payload: 'parent-blue' },
+      ],
+    });
     assert.equal(proof.seen304, true);
     assert.ok(Array.isArray(proof.distinctETags) && new Set(proof.distinctETags).size >= 5);
     assert.ok(Array.isArray(proof.parentDistinctETags) && proof.parentDistinctETags.length === 5 &&

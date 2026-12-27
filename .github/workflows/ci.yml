@@ -50,12 +50,16 @@ jobs:
           node tools/ci-command.test.mjs
           node tools/ci-proof.test.mjs
           node tools/ci-command.mjs ${{ matrix.target }}
+      - name: Release build
+        run: moon build --target ${{ matrix.target }} --release --deny-warn
       - name: Generate and validate per-case conformance report
         run: |
           node tools/conformance.mjs ${{ matrix.target }}
           cp artifacts/conformance.${{ matrix.target }}.json ci-output/
       - name: Run offline example
-        run: moon run cmd/main --target ${{ matrix.target }}
+        run: |
+          moon run cmd/main --target ${{ matrix.target }}
+          moon run cmd/rollout --target ${{ matrix.target }} --deny-warn
       - uses: pnpm/action-setup@v6.1.1
         if: matrix.target == 'js'
         with:

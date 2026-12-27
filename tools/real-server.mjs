@@ -45,7 +45,8 @@ let base, control, child, commandNumber = 0, httpNumber = 0, wireNumber = 0;
 let fault, stopped = false, completed = false, serverContainerId, toolchain, databaseVersion, recommendationStrategyId;
 const created = { network: false, db: false, server: false };
 const state = { ops: [], registrations: [], polls: [], metrics: [], oldETag: null, seen304: false, newETags: new Set(),
-  recommendationCases: 0, recommendationSnapshot: null, parentETags: new Set(), lastParentEnabled: null };
+  recommendationCases: 0, recommendationSnapshot: null, parentETags: new Set(), lastParentEnabled: null,
+  resolvedBatch: null };
 const initialExpected = {
   'ci-parent': { yes: 2, no: 1, variants: { blue: 1 } },
   'ci-child': { yes: 4, no: 2, variants: { gold: 2, disabled: 1 } },
@@ -317,6 +318,15 @@ async function operation(op, body) {
       state.recommendationCases++;
       break;
     case 'baseline':
+      assert.ok(Number.isSafeInteger(body.generation) && body.generation > 0);
+      assert.deepEqual(body, {
+        generation: body.generation, stale: false, names: ['ci-child', 'ci-parent'],
+        variants: [
+          { name: 'gold', enabled: true, feature_enabled: true, payload: 'child-gold' },
+          { name: 'blue', enabled: true, feature_enabled: true, payload: 'parent-blue' },
+        ],
+      }, 'one fresh child-first SDK resolution on the installed generation');
+      state.resolvedBatch = body;
       assert.ok(state.seen304);
       assert.equal(state.lastParentEnabled, true);
       assert.equal(typeof state.oldETag, 'string'); assert.ok(state.oldETag);
@@ -476,6 +486,7 @@ try {
   await json('result.json', { status: passed ? 'PASS' : 'FAIL', executed: true, target, appName, instanceId,
     environment, image, sourceRevision: baseline.revision, completedAt: new Date().toISOString(),
     recommendationCases: state.recommendationCases, parentDistinctETags: [...state.parentETags],
+    resolvedBatch: state.resolvedBatch,
     operations: state.ops, wire: { registrations: state.registrations.length, polls: state.polls.length,
       seen304: state.seen304, distinctETags: [...state.newETags], acceptedMetrics: state.metrics.length },
     caveats: ['No signature verification or reproducible-build proof', 'PostgreSQL postgres:15 and Moon stable are mutable; actual identities are archived'] });
@@ -488,6 +499,7 @@ if (passed) {
     operations: state.ops, registrations: state.registrations.length, seen304: state.seen304,
     distinctETags: [...state.newETags], parentDistinctETags: [...state.parentETags],
     acceptedMetrics: state.metrics.length, recommendationCases: state.recommendationCases,
+    resolvedBatch: state.resolvedBatch,
     persistedBeforeOutage: initialExpected, persistedFinal: finalExpected,
     resultSha256: createHash('sha256').update(await readFile(resolve(out, 'result.json'))).digest('hex') };
   await json('public-proof.json', proof);

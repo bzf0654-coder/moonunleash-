@@ -348,16 +348,20 @@ async fn main {
 
       // Fixed public calls. Wait predicates never evaluate, so counts are independent.
       // Baseline: parent yes=2 blue=1; child yes=3 no=1 gold=1.
-      check_variant(
-        client.get_variant("ci-parent", allowed),
-        "blue",
-        "parent-blue",
-      )
-      check_variant(
-        client.get_variant("ci-child", allowed),
-        "gold",
-        "child-gold",
-      )
+      // Exercise the public batch path on the installed real snapshot. Request
+      // the child first so its dependency resolves the parent before the row.
+      let pair = client.resolve_many(["ci-child", "ci-parent"], allowed)
+      assert_eq(pair.generation, client.status().generation)
+      assert_false(pair.stale)
+      assert_eq(pair.results.length(), 2)
+      assert_eq(pair.results[0].name, "ci-child")
+      assert_eq(pair.results[1].name, "ci-parent")
+      for item in pair.results {
+        assert_true(item.decision.enabled)
+        assert_eq(item.decision.reason, "strategy_match")
+      }
+      check_variant(pair.results[0].variant, "gold", "child-gold")
+      check_variant(pair.results[1].variant, "blue", "parent-blue")
       assert_false(client.is_enabled("ci-child", denied))
       let evaluated = client.evaluate("ci-child", allowed)
       assert_true(evaluated.decision.enabled)
@@ -366,7 +370,26 @@ async fn main {
       assert_eq(batch.decisions.length(), 2)
       assert_true(batch.decisions[0].enabled)
       assert_true(batch.decisions[1].enabled)
-      checkpoint(control_url, "baseline")
+      control(
+        control_url,
+        "baseline",
+        object([
+          ("generation", @json.Json::number(pair.generation.to_double())),
+          ("stale", @json.Json::boolean(pair.stale)),
+          (
+            "names",
+            @json.Json::array(
+              pair.results.map(fn(r) { @json.Json::string(r.name) }),
+            ),
+          ),
+          (
+            "variants",
+            @json.Json::array(
+              pair.results.map(fn(r) { recommendation_result(r.variant) }),
+            ),
+          ),
+        ]),
+      )
 
       checkpoint(control_url, "off")
       wait_parent(seen, client, false)

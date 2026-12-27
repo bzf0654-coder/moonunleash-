@@ -143,7 +143,9 @@ fn matches_date(operator : String, ctx : Context, expected : String) -> Bool {
       n <= 8640000000000000.0 => Some(n.to_int64())
     True => Some(1L)
     Null | False | String("") | Number(0, ..) =>
-      Some(@env.now().reinterpret_as_int64())
+      Some(
+        ctx.batch_time.unwrap_or_else(fn() { @env.now().reinterpret_as_int64() }),
+      )
     _ => None
   }
   guard actual is Some(actual) else { return false }

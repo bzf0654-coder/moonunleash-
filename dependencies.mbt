@@ -35,6 +35,7 @@ fn Snapshot::dependencies_satisfied(
   feature : @json.Json,
   ctx : Context,
   random : () -> Double,
+  cache : Map[String, Resolution]?,
 ) -> Bool {
   for dependency in items(field(feature, "dependencies")) {
     let name = str(dependency, "feature")
@@ -49,7 +50,10 @@ fn Snapshot::dependencies_satisfied(
     }
     let variants = items(field(dependency, "variants"))
     if expected_enabled && !variants.is_empty() {
-      let variant = self.get_variant(name, ctx, random~)
+      let variant = match cache {
+        Some(batch) => self.resolve_once(name, ctx, random, batch).variant
+        None => self.get_variant(name, ctx, random~)
+      }
       // The contract checks feature_enabled and the selected name, not the
       // variant's enabled field ("disabled" can itself be an allowed name).
       if !variant.feature_enabled ||
@@ -57,7 +61,10 @@ fn Snapshot::dependencies_satisfied(
         return false
       }
     } else {
-      let (decision, _) = self.evaluate_with_strategy(name, ctx, false, random)
+      let decision = match cache {
+        Some(batch) => self.resolve_once(name, ctx, random, batch).decision
+        None => self.evaluate(name, ctx, random~)
+      }
       if decision.enabled != expected_enabled {
         return false
       }

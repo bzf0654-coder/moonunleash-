@@ -41,6 +41,8 @@ struct Snapshot {
 ///|
 struct Context {
   data : @json.Json
+  // Used only as the implicit time for DATE_* within a single resolution batch.
+  batch_time : Int64?
 }
 
 ///|
@@ -233,7 +235,7 @@ pub fn Context::parse(source : String) -> Context raise {
     Null | Object(_) => ()
     _ => raise Invalid("context.properties: expected object")
   }
-  { data, }
+  { data, batch_time: None, }
 }
 
 ///|
@@ -242,7 +244,7 @@ pub fn Context::new(user_id? : String) -> Context {
   if user_id is Some(id) {
     values["userId"] = @json.Json::string(id)
   }
-  { data: @json.Json::object(values), }
+  { data: @json.Json::object(values), batch_time: None, }
 }
 
 ///|
@@ -261,7 +263,7 @@ pub fn Context::with_defaults(
   for key, value in fields {
     merged[key] = value
   }
-  { data: @json.Json::object(merged), }
+  { data: @json.Json::object(merged), batch_time: self.batch_time, }
 }
 
 ///|
@@ -439,6 +441,7 @@ fn Snapshot::evaluate_with_strategy(
   ctx : Context,
   fallback : Bool,
   random : () -> Double,
+  cache? : Map[String, Resolution],
 ) -> (Decision, @json.Json?) {
   guard self.features.get(name) is Some(feature) else {
     return ({ enabled: fallback, reason: "not_found", }, None)
@@ -446,7 +449,7 @@ fn Snapshot::evaluate_with_strategy(
   if !boolean(field(feature, "enabled")) {
     return ({ enabled: false, reason: "disabled", }, None)
   }
-  if !self.dependencies_satisfied(feature, ctx, random) {
+  if !self.dependencies_satisfied(feature, ctx, random, cache) {
     return ({ enabled: false, reason: "dependency_not_satisfied", }, None)
   }
   let strategies = items(field(feature, "strategies"))

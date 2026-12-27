@@ -15,6 +15,62 @@ fn online_metrics_number(value : @json.Json, expected : Double) -> Unit raise {
 }
 
 ///|
+async test "resolving variants counts each request once, excludes its implicit parent and never fetches" {
+  let sent : Array[String] = []
+  let mut requests = 0
+  let source =
+    #|{"version":2,"features":[
+    #| {"name":"parent","enabled":true,"strategies":[],"variants":[{"name":"on","weight":1000}]},
+    #| {"name":"trial","enabled":true,"dependencies":[{"feature":"parent","variants":["on"]}],"strategies":[{"name":"default","constraints":[{"contextName":"appName","operator":"IN","values":["tests"]}],"variants":[{"name":"gold","weight":1000}]}]}
+    #|]}
+  let transport = @online.Transport::{
+    request: async fn(verb, url, body, _) {
+      @async.pause()
+      requests += 1
+      if verb == "GET" {
+        return { status: 200, body: source, etag: Some("v1"), }
+      }
+      if url.has_suffix("/client/metrics") {
+        guard body is Some(payload) else { fail("metrics body required") }
+        sent.push(payload)
+      }
+      { status: 202, body: "", etag: None, }
+    },
+  }
+  let client = @online.Client::new(options(), transport~)
+  assert_true(client.refresh())
+  let ctx = @sdk.Context::new(user_id="alice")
+  let batch = client.resolve_many(["trial", "trial", "absent"], ctx)
+  assert_eq(requests, 2)
+  assert_eq(batch.generation, 1L)
+  assert_false(batch.stale)
+  assert_eq(batch.results.map(fn(r) { r.variant.name }), [
+    "gold", "gold", "disabled",
+  ])
+  assert_eq(batch.results[2].decision.reason, "not_found")
+  let other = @sdk.Context::parse("{\"appName\":\"other\"}")
+  assert_false(
+    client.resolve_many(["trial"], other).results[0].decision.enabled,
+  )
+  assert_true(client.resolve_many([], ctx).results.is_empty())
+  assert_eq(requests, 2)
+  assert_true(client.flush_metrics())
+  assert_eq(requests, 3)
+  assert_eq(sent.length(), 1)
+  let bucket = online_metrics_field(@json.parse(sent[0]), "bucket")
+  let toggles = online_metrics_field(bucket, "toggles")
+  let expected =
+    #|{"trial":{"yes":2,"no":1,"variants":{"gold":2,"disabled":1}},"absent":{"yes":0,"no":1,"variants":{"disabled":1}}}
+  assert_eq(toggles, @json.parse(expected))
+  client.close()
+  assert_eq(
+    client.resolve_many(["trial"], ctx).results[0].decision.reason,
+    "closed",
+  )
+  assert_eq(requests, 3)
+}
+
+///|
 async test "metrics count each public result once and register stable ISO identity" {
   let sent : Array[String] = []
   let registrations : Array[@json.Json] = []
