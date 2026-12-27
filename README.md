@@ -10,6 +10,8 @@
 
 **已发现的互操作限制：**与固定 Node SDK 6.12.2 比较，4608 个 ASCII 共同样本一致；48 个 Unicode 分桶诊断中有 **20 个不一致**，来自不同字符串编码路径。非 ASCII 的分组、身份或全局变体开关名可能改变人群分配；不能承诺与该 SDK 无差异迁移。原20差异仍完整保留；固定规范未明确裁定 Unicode hash 编码。本实现选择无归一化 UTF8，经双独立参考冻结并与固定 Rust 实现先例核对，详见[Unicode 裁定与原始差异](<docs/UNICODE.md>)及[差分诊断](<docs/DIFFERENTIAL_RESULTS.md>)。
 
+**安装后复核**　在仓库根目录用 Node.js 24 执行 `node tools/consumer.mjs --registry`。脚本创建独立应用，从 Mooncakes 安装指定版本，核对库文件，再从该应用运行文档用例、三场景演示和每后端 294 个规范用例。[0.2.0 发布与复现记录](docs/DECEMBER.md#安装包复核)列出结果与已知限制。
+
 ## 解决什么问题
 
 MoonBit 服务需要与 Go/Java/Node 服务共享已有的发布规则，而不是每次判定调用远程服务，或额外部署一个其他语言的中间服务。MoonUnleash 将官方配置解析、策略评估、分桶和变体选择放在 MoonBit 内完成，网络层只负责更新本地快照。

@@ -1,6 +1,7 @@
 // Verify the actual library ZIP or a version installed from Mooncakes.
 // This program never publishes a package or reads account credentials.
 import assert from 'node:assert/strict';
+import { downstreamSpec } from './downstream-spec.mjs';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, realpathSync, rmSync } from 'node:fs';
@@ -31,11 +32,15 @@ assert.ok(read(join(root, 'online/client.mbt')).includes('"moonunleash:' + versi
 const work = mkdtempSync(join(tmpdir(), 'moonunleash-consumer-'));
 const app = join(work, 'consumer');
 const lib = registry ? join(app, '.mooncakes', ...name.split('/')) : join(work, 'sdk');
-function run(cwd, tool, ...argv) {
+function execute(cwd, tool, ...argv) {
   const p = spawnSync(tool, argv, {cwd, encoding:'utf8', maxBuffer:8*1024*1024});
   const output = (p.stdout || '') + (p.stderr || '');
   if (p.status !== 0) throw Error([tool,...argv,p.error,output].join(' '));
-  return output;
+  return p;
+}
+function run(...args) {
+  const p = execute(...args);
+  return p.stdout + p.stderr;
 }
 try {
   mkdirSync(app);
@@ -56,7 +61,7 @@ try {
     console.log('ZIP SHA-256', createHash('sha256').update(readFileSync(zip)).digest('hex'));
   }
   for (const path of expected) {
-    assert.equal(read(join(lib, path)), read(join(root, path)), path);
+    assert.ok(readFileSync(join(lib,path)).equals(readFileSync(join(root,path))),path);
   }
   const docs = read(join(lib, 'README.mbt.md'));
   const snippets = Array.from(docs.matchAll(/```moonbit(?: nocheck)?\n([\s\S]*?)```/g), m => m[1]);
@@ -66,6 +71,27 @@ try {
     const result = run(app, 'moon', 'test', '.', '--target', target, '--deny-warn');
     assert.match(result, /Total tests: 2, passed: 2, failed: 0/);
     console.log(target, result.trim());
+  }
+  const verify = downstreamSpec(root,app);
+  for (const target of ['wasm-gc','js','wasm']) {
+    const report = JSON.parse(execute(app,'moon','run','cmd/conformance','--target',target,'--deny-warn').stdout);
+    const proof = verify(target,report);
+    const rollout = execute(app,'moon','run','cmd/rollout','--target',target,'--deny-warn').stdout;
+    assert.deepEqual(rollout.trim().split(/\r?\n/),[
+      'generation=1 user-1 enterprise checkout=true model=baseline preview=false',
+      'generation=1 user-2 enterprise checkout=false model=model-v2 preview=true',
+      'generation=1 user-2 free checkout=false model=disabled preview=false',
+      'last-good=1 expiry=expired rollback=2 checkout=false',
+    ]);
+    // A matching summary alone must not allow modified or missing results.
+    const bad = structuredClone(report);
+    bad.cases[0].actual = bad.cases[0].expected = null;
+    assert.throws(() => verify(target,bad), /expected value/);
+    bad.cases[0] = bad.cases[1];
+    assert.throws(() => verify(target,bad), /duplicate case/);
+    bad.cases.shift();
+    assert.throws(() => verify(target,bad), /missing cases/);
+    console.log('PASS installed conformance and rollout',JSON.stringify(proof));
   }
   // Type-check a real downstream import of the transport, including resolve_many.
   writeFileSync(join(app, 'moon.pkg'), 'import { "' + name + '", "' + name + '/online", }\n');

@@ -12,6 +12,22 @@
 - [批量决策的实现和测试](https://github.com/bzf0654-coder/moonunleash-/commit/722040b)覆盖随机父项、相同请求重复项、tenant 上下文、过期、拒绝更新、回调重入和配置切换。在线路径逐项计数，内部父项不增加计数。真实服务验证新增子项优先的批次并原样保留数据库计数要求。
 - 新版发布包隔离了服务控制脚本、测试资料及旧报告。独立下游项目核对包文件、实际运行两个文档用例，并检查在线类型和外部访问限制。
 
+## 安装包复核
+
+[0.2.0 标签](https://github.com/bzf0654-coder/moonunleash-/tree/v0.2.0)指向 `08321482c0353b9b8cff188ba64180da09ddf92e`。Mooncakes 于北京时间 2026-12-27 10:14 发布 [bzf0654-coder/sdk@0.2.0](https://mooncakes.io/docs/bzf0654-coder/sdk)。在仓库的 main 分支使用 Node.js 24 和 MoonBit 执行以下两条命令。
+
+```sh
+moon view bzf0654-coder/sdk
+node tools/consumer.mjs --registry
+```
+
+1. [安装验证](../tools/consumer.mjs)在独立应用内调用 `moon add bzf0654-coder/sdk@0.2.0`，逐字节核对 25 个文件。安装后直接从包内 README 提取 2 个用例。只复制测试数据、报告程序和演示到应用，所有 SDK 实现均由包管理器解析。该模式无需 Python。
+2. [规范复核](../tools/downstream-spec.mjs)从上游原文件独立枚举期望值，检查 24 份摘要和 22 组规范。JS、Wasm 和 Wasm-GC 分别通过 294 个用例，三个后端也都通过业务演示和回滚。只改报告中的预期值与实际值、重复一条或删一条结果都被拒绝。线上客户端和私有字段访问由独立编译检查覆盖。
+3. 省略 `--registry` 时，使用本机的 ZIP 做同样检查，需要 Python 3.10+。发布 ZIP 的 SHA-256 为 `6c5501ab1817038c882d0ec5a5452950ea41d2661c3bb753de58a98bc65ca64f`。首次重装遇到本机旧索引目录不可写，换用空的 `MOON_HOME` 后，默认 Git 索引和 API 模式都能安装。新版下游验证器从空缓存安装后与 ZIP 的三份用例结果摘要一致。
+4. 发布提交的[四个后端 CI](https://github.com/bzf0654-coder/moonunleash-/actions/runs/52042606364)各通过 294 项，0 失败、0 跳过。[两项真实服务验收](https://github.com/bzf0654-coder/moonunleash-/actions/runs/52042606345)在 Wasm 和 Linux native 上分别通过 20 步操作。第 3 代配置中先查子项再查父项，得到 `gold` 和 `blue`。停服恢复前、后的 PostgreSQL 读回都与预期一致。也可核对[标签的 SDK 测试](https://github.com/bzf0654-coder/moonunleash-/actions/runs/52043151406)与[标签的真实服务测试](https://github.com/bzf0654-coder/moonunleash-/actions/runs/52043151454)。
+
+以上发布记录指向固定提交。此后 main 上的下游核验增强只改仓库工具和说明，固定包内容未变。已知 Unicode 兼容差异仍见文末。
+
 ## 复现三个业务场景
 
 ```sh
