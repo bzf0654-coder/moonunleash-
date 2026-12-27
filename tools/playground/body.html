@@ -1,4 +1,8 @@
-<section class="layout">
+<nav class="choices tabs" id="views" aria-label="切换演示">
+  <button data-value="rollout">开关与灰度</button>
+  <button data-value="compare">变更预检</button>
+</nav>
+<section class="layout" id="decisions">
   <aside class="box">
     <div class="spread"><h2>业务请求</h2><span class="key">Context</span></div>
     <div class="panel"><label class="label" for="person">用户标识</label>
@@ -44,4 +48,32 @@
     </section>
     <details class="box slim"><summary>查看批量决定与输入数据</summary><pre class="code" id="raw"></pre></details>
   </div>
+</section>
+<section id="comparison" class="compare" hidden>
+  <section class="box">
+    <div class="spread"><h2>比较两份配置</h2><span class="key">Snapshot</span></div>
+    <p class="note">使用脱敏的 Unleash 快照。每个请求包含变更前后两份配置、开关名和上下文列表。输入只在本机处理。</p>
+    <div class="compact subhead" id="cases" role="group" aria-label="载入比较样例">
+      <button data-value="rollout">灰度换组</button><button data-value="payload">仅改内容</button><button data-value="invalid">坏配置</button>
+    </div>
+    <label class="label" for="changeText">比较请求 · JSON</label>
+    <textarea id="changeText" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off"></textarea>
+    <div class="spread subhead"><span class="small" id="changeSize"></span><button id="runDiff" class="primary">运行预检</button></div>
+    <details class="guide"><summary>输入格式与可复现条件</summary>
+      <p class="note"><code>before</code> 和 <code>after</code> 为完整快照。<code>names</code> 最多 8 个不重复的开关名，<code>contexts</code> 最多 32 条，按输入顺序从 1 编号。可用 Ctrl / ⌘ + Enter 运行。</p>
+      <p class="note">两侧都使用输入中的 currentTime，省略时取 2026-12-01 00:00 UTC。随机分流统一使用 0.5 作为模拟抽样值，结果仅说明给定样本。导出结果含开关名、变体名与原因，不含原始上下文或下发内容。</p>
+    </details>
+  </section>
+  <section class="box">
+    <div class="spread"><h2>变更影响</h2><span class="pill" id="diffState" role="status"></span></div>
+    <div class="notice" id="diffDescription" aria-live="polite"></div>
+    <div id="diffResult">
+      <div class="fields" id="diffNumbers"></div>
+      <div class="spread"><h3>逐项决定</h3><label class="small"><input type="checkbox" id="showChanges"> 隐藏未变化项</label></div>
+      <div id="diffRows"></div>
+      <p id="diffNote" class="note"></p>
+      <div class="spread subhead"><small>结果含全部决定</small><button id="downloadDiff" class="outline">保存报告 JSON</button></div>
+      <details class="slim"><summary>查看完整比较结果</summary><pre class="code" id="diffRaw"></pre></details>
+    </div>
+  </section>
 </section>

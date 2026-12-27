@@ -2,7 +2,11 @@
 package "review/moonunleash_demo"
 
 // Values
+pub fn compare_rollouts(String) -> String
+
 pub fn resolve_batch(String, String, Int32, Int32) -> String
+
+pub fn sample_change() -> String
 
 // Errors
 

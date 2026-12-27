@@ -1,5 +1,6 @@
 import {
   "bzf0654-coder/sdk",
+  "moonbitlang/core/json",
 }
 
 pkgtype(kind: "foreign_library")

@@ -63,5 +63,87 @@ buttons('timeline',v=>{now=Number(v);render()});
 buttons('presets',v=>{$('person').value=v;render()});
 $('person').addEventListener('input',safe(render));
 $('rollout').addEventListener('input',safe(render));
-$('reset').onclick=safe(()=>{plan='enterprise';now=10;$('person').value='user-2';$('rollout').value='100';render();});
-safe(render)();
+let comparison;
+const changeLabels={opened:'新增开启',closed:'转为关闭',variant:'变体变化',payload:'内容变化',reason:'仅原因变化',same:'保持不变'};
+function changeDisplay() {
+  const rows=$('diffRows');
+  rows.replaceChildren();
+  if(!comparison)return;
+  const brief=value=>value.enabled?(value.variant||'开启'):'关闭';
+  for(const r of comparison.results) {
+    if($('showChanges').checked && r.change==='same')continue;
+    const row=tag('div','','decision'), feature=tag('div',''), detail=tag('div','','flag');
+    feature.append(tag('strong',r.name),tag('small','样本 '+r.case));
+    detail.append(tag('span',brief(r.before)+' → '+brief(r.after)));
+    if(r.change==='reason')detail.append(tag('small',r.before.reason+' → '+r.after.reason));
+    if(r.payload_changed&&r.change==='variant')detail.append(tag('small','下发内容也已改变'));
+    const badge=tag('span',changeLabels[r.change],'pill'+(r.change==='closed'?' warm':r.change==='same'||r.change==='reason'?' off':''));
+    row.append(feature,detail,badge);
+    rows.append(row);
+  }
+  if(!rows.childElementCount)rows.append(tag('p','当前样本中的全部决定都保持不变。','note'));
+}
+function clearReport() {
+  comparison=undefined;
+  write('diffRaw','');
+  $('diffRows').replaceChildren();
+  show('diffResult',false);
+  write('changeSize',$('changeText').value.length+' / 65,536');
+  $('diffState').className='pill off';
+  write('diffState','未预检');
+  write('diffDescription','输入已修改，请重新运行预检。');
+}
+function compare() {
+  clearReport();
+  const response=JSON.parse(engine.compareRollouts($('changeText').value));
+  if(!response.ok) {
+    $('diffState').className='pill warm';
+    write('diffState','输入被拒绝');
+    write('diffDescription',response.error);return;
+  }
+  comparison=response;
+  const c=response.counts;
+  $('diffState').className='pill';
+  write('diffState','已比较 '+response.decisions+' 项');
+  write('diffDescription','共 '+response.contexts+' 条上下文，'+response.affected_contexts+' 条的开关、变体或下发内容发生变化。仅原因变化的 '+c.reason+' 项单独列出。');
+  $('diffNumbers').replaceChildren(field('新增开启',c.opened,'条决定'),field('转为关闭',c.closed,'条决定'),field('变体或内容',c.variant+c.payload,'开关状态不变'));
+  write('diffNote',response.draw_calls?'本次模拟随机抽样 '+response.draw_calls+' 次，固定返回 0.5。请用实际人群另行评估分布。':'本次无需随机抽样。结果仅反映给定上下文。');
+  write('diffRaw',json(response));
+  show('diffResult',true);
+  changeDisplay();
+}
+function changeExample(kind) {
+  const scenario=JSON.parse(engine.sampleChange());
+  if(kind==='payload')scenario.after.features[0].strategies[0].parameters.userIds='user-1,user-2';
+  if(kind==='invalid')scenario.after.features[0].strategies[0].name='unregistered-rule';
+  $('changeText').value=json(scenario);
+  $('changeText').scrollTop=0;
+  $('showChanges').checked=false;
+  choose('cases',kind);
+  compare();
+}
+function openView(view) {
+  choose('views',view);show('decisions',view==='rollout');show('comparison',view==='compare');
+  if(view==='compare'&&!$('changeText').dataset.ready){
+    changeExample('rollout');$('changeText').dataset.ready='yes';
+  }
+}
+buttons('views',openView);buttons('cases',changeExample);
+$('runDiff').onclick=safe(compare);
+$('showChanges').onchange=safe(changeDisplay);
+$('changeText').oninput=safe(()=>{choose('cases','');clearReport()});
+$('changeText').onkeydown=safe(event=>{
+  if(event.key==='Enter'&&(event.ctrlKey||event.metaKey)){event.preventDefault();compare()}
+});
+$('downloadDiff').onclick=safe(()=>{
+  if(!comparison)return;
+  const href=URL.createObjectURL(new Blob([json(comparison)+'\n'],{type:'application/json'}));
+  const a=document.createElement('a');a.download='rollout-diff.json';a.href=href;a.click();
+  setTimeout(()=>URL.revokeObjectURL(href),1000);
+});
+$('reset').onclick=safe(()=>{
+  plan='enterprise';now=10;$('person').value='user-2';$('rollout').value='100';
+  $('changeText').value='';delete $('changeText').dataset.ready;
+  clearReport();openView('rollout');render();
+});
+safe(()=>{openView('rollout');render()})();

@@ -36,5 +36,18 @@ export function checkEngine(engine) {
   assert.deepEqual(counts, { control: 47, treatment: 53 });
   const unicode = '用户🌙"<a>&';
   assert.deepEqual(run(unicode), run(unicode));
+  const raw = engine.sampleChange();
+  const example = JSON.parse(raw);
+  const compare = value => JSON.parse(engine.compareRollouts(JSON.stringify(value)));
+  const diff = compare(example);
+  assert.deepEqual(diff.counts, {opened:2,closed:2,variant:0,payload:1,reason:0,same:1});
+  assert.deepEqual(diff.results.map(row=>row.change),['closed','closed','same','payload','opened','opened']);
+  assert.equal(diff.affected_contexts,3);
+  assert.equal(diff.draw_calls,0);
+  assert.equal(compare({...example, after:example.before}).affected_contexts,0);
+  const invalid = structuredClone(example);
+  invalid.after.features[0].strategies[0].name='unregistered-rule';
+  assert.match(compare(invalid).error,/^\$\.after:/);
+  assert.equal(JSON.parse(engine.compareRollouts('{"before":1,"before":2}')).ok,false);
   return { users: 100, ...counts, timeline: [10, 50, 100, 500, 511] };
 }
