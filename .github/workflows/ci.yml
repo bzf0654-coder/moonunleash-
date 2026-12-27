@@ -55,6 +55,9 @@ jobs:
       - name: Test published interface from the local ZIP
         if: matrix.target == 'js'
         run: node tools/consumer.mjs
+      - name: Build and test offline Mooncakes demo
+        if: matrix.target == 'js'
+        run: node tools/playground/build.mjs --cached
       - name: Check public interfaces
         if: matrix.target == 'wasm'
         run: |

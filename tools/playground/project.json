@@ -1,0 +1,11 @@
+{
+  "NAME": "MoonUnleash",
+  "CLASS": "unleash",
+  "VER": "0.2.0",
+  "MOD": "bzf0654-coder/sdk",
+  "RELEASE": "08321482c0353b9b8cff188ba64180da09ddf92e",
+  "REPO": "https://github.com/bzf0654-coder/moonunleash-",
+  "TAG": "FEATURE FLAGS",
+  "LABEL": "谁能看到新功能？",
+  "DESC": "切换用户、套餐和配置版本，观察同一批次内的功能开关与实验变体如何联动。"
+}

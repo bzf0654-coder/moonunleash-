@@ -43,6 +43,16 @@ moon run cmd/rollout --target wasm-gc
 
 [结算灰度、模型变体和多租户预览](RESOLUTION.md)使用确定性上下文。程序先验证两个企业用户命中不同模型，同一用户换为免费套餐后预览关闭，再验证坏配置保留上一代、超过时限禁用、回滚到第二代。首次下载依赖需要网络，运行不需要真实令牌。
 
+## 浏览器演示
+
+运行 `node tools/playground/build.mjs`。首次构建会更新索引并安装 Mooncakes 的 0.2.0 包。索引与依赖已就绪时可以加 `--cached` 跳过更新。打开生成的 `ci-output/demo.html`，无需服务、令牌或网络。
+
+1. 默认的企业用户 user-2 命中 treatment。预览先读取父项，随后查询推荐实验仍得到 model-v2。切到免费版，再切回企业版，观察同一个用户的决定。
+2. 查看 100 个固定 ID 各自的分流。100% 覆盖时 47 人命中 control、53 人命中 treatment。改变覆盖率，点击任意方格查看其实际返回。
+3. 时间推进至 50 ms 时安装坏配置，100 ms 标记陈旧，500 ms 达到过期上限。511 ms 可见回滚后的第 2 代。每次选择都会从头构造快照，时间为演示输入。
+
+独立的 [MoonBit 入口](../tools/playground/bridge.mbt)调用已安装包的 `SnapshotStore` 和 `resolve_many`。[构建脚本](../tools/playground/build.mjs)先逐文件比对发行包与仓库，再运行[编译后接口测试](../tools/playground/check.mjs)。UI 在本机绘制结果。JS 工作流将页面与 `browser-build.json` 放入 `verification-js`。工作流只测试计算入口和页面脚本语法，真实服务由另一条工作流检查。
+
 ## 逐项核对
 
 | 要求 | 实现和复核方式 |

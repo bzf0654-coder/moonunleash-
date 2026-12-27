@@ -1,0 +1,13 @@
+// Generated file, DON'T EDIT IT
+package "review/moonunleash_demo"
+
+// Values
+pub fn resolve_batch(String, String, Int32, Int32) -> String
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

@@ -1,0 +1,47 @@
+<section class="layout">
+  <aside class="box">
+    <div class="spread"><h2>业务请求</h2><span class="key">Context</span></div>
+    <div class="panel"><label class="label" for="person">用户标识</label>
+      <input type="text" id="person" maxlength="48" value="user-2" autocomplete="off" spellcheck="false">
+      <div class="compact" id="presets"><button data-value="user-1">user-1</button><button data-value="user-2">user-2</button><button data-value="user-3">user-3</button></div>
+    </div>
+    <div class="panel"><div class="label" id="plab">租户套餐</div><div class="choices" id="plan" role="group" aria-labelledby="plab"><button data-value="enterprise">企业版</button><button data-value="free">免费版</button></div></div>
+    <div class="panel"><label class="spread" for="rollout"><b>推荐实验覆盖率</b><output id="percent" class="accent"></output></label>
+      <input id="rollout" type="range" min="0" max="100" value="100">
+      <div class="spread small"><span>0%</span><span>50%</span><span>100%</span></div>
+    </div>
+    <hr class="split">
+    <h3>规则怎样组合</h3>
+    <ol class="rules">
+      <li>新结算只对 <code>user-1</code> 开放。</li>
+      <li>企业版用户按 ID 稳定分桶。实验内两个变体的配置权重各为 50%。</li>
+      <li>预览功能依赖推荐实验，只有 <code>treatment</code> 变体满足条件。</li>
+    </ol>
+    <p class="note">只使用虚构标识。每次交互在本机新建快照，不保存输入。这里不涉及鉴权或在线服务。</p>
+  </aside>
+  <div class="stack">
+    <section class="box">
+      <div class="spread"><h2>一次请求，三项决定</h2><span class="pill" id="generation"></span></div>
+      <p class="note">先查子项「预览」，再查父项「推荐实验」。同一批次共用父项决定。</p>
+      <div id="outcomes" aria-live="polite"></div>
+      <div class="notice" id="verdict"></div>
+    </section>
+    <section class="box">
+      <div class="spread"><h2>配置更新与回滚</h2><span id="clock" class="key"></span></div>
+      <div id="timeline" aria-label="模拟时间" role="group">
+        <button data-value="10"><strong>正常</strong><small>10 ms</small></button>
+        <button data-value="50"><strong>坏配置</strong><small>50 ms</small></button>
+        <button data-value="100"><strong>陈旧</strong><small>100 ms</small></button>
+        <button data-value="500"><strong>过期</strong><small>500 ms</small></button>
+        <button data-value="511"><strong>回滚</strong><small>511 ms</small></button>
+      </div>
+      <p class="note" id="status"></p>
+    </section>
+    <section class="box">
+      <div class="spread"><h2>100 位样本用户</h2><div id="counts"></div></div>
+      <div id="dots" role="group" aria-label="选择样本用户"></div>
+      <p class="note">点选方格可切换用户。每格对应 user-1 至 user-100 中的一位，均由 SDK 实际判定。比例随套餐和覆盖率变化。</p>
+    </section>
+    <details class="box slim"><summary>查看批量决定与输入数据</summary><pre class="code" id="raw"></pre></details>
+  </div>
+</section>

@@ -4,6 +4,8 @@
 
 [十二月交付与复现](docs/DECEMBER.md) · [批量决策](docs/RESOLUTION.md) · [Mooncakes](https://mooncakes.io/docs/bzf0654-coder/sdk) · [SDK CI](https://github.com/bzf0654-coder/moonunleash-/actions/workflows/ci.yml) · [真实服务](https://github.com/bzf0654-coder/moonunleash-/actions/workflows/real-server.yml)
 
+**浏览器演示**　安装 MoonBit 和 Node.js 24 后，在仓库根目录运行 `node tools/playground/build.mjs`，打开 `ci-output/demo.html`。也可从 [SDK CI](https://github.com/bzf0654-coder/moonunleash-/actions/workflows/ci.yml) 的成功运行中下载 `verification-js` 并解压。打开页面后无需联网。试试切换套餐、点选 100 位样本用户，或把时间推进到过期与回滚。[演示步骤](docs/DECEMBER.md#浏览器演示)
+
 **0.2.0 新功能**　一次 `resolve_many` 返回开关、原因、变体和 payload。子功能与父开关共用同一次分流结果。例如推荐模型分到 treatment 时，依赖该变体的预览入口才会开启。先运行 `moon run cmd/rollout --target wasm-gc` 即可看到企业与免费套餐、无效配置和回滚的差别。
 
 在自己的模块运行 `moon add bzf0654-coder/sdk@0.2.0`。导入方式与可执行测试见[库用法](README.mbt.md)。已安装 0.1.0 的用户可保留原有布尔判定接口。本文描述开源社区移植的支持范围，未取得 Unleash 官方 SDK 认证。
