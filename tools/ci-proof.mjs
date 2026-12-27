@@ -1,4 +1,4 @@
-// Pure validation of public current-run GitHub check annotations. No network or SDK execution.
+// Validation of public GitHub evidence. The caller provides the API reader.
 import assert from 'node:assert/strict';
 import { baseline, image } from './server-provenance.mjs';
 const operations = ['registered', 'recommendation', 'recommendation-off', 'recommendation-zero', 'baseline', 'off', 'off-seen', 'on', 'on-seen', 'persisted', 'stop',
@@ -6,6 +6,29 @@ const operations = ['registered', 'recommendation', 'recommendation-off', 'recom
 const before = { 'ci-parent': { yes: 2, no: 1, variants: { blue: 1 } }, 'ci-child': { yes: 4, no: 2, variants: { gold: 2, disabled: 1 } } };
 const final = { 'ci-parent': { yes: 3, no: 1, variants: { blue: 1 } }, 'ci-child': { yes: 6, no: 3, variants: { gold: 4, disabled: 2 } } };
 const hash = value => typeof value === 'string' && /^[0-9a-f]{64}$/.test(value);
+// The default jobs endpoint can return an older snapshot or jobs from a
+// different attempt. Resolve the run first and never merge retries.
+export async function readAttempt(get, { runId, expectedSha, repo, workflow }) {
+  const path = `actions/runs/${runId}`;
+  const run = await get(path);
+  if (!Number.isSafeInteger(run.id) || String(run.id) !== runId ||
+      run.head_sha !== expectedSha || run.repository?.full_name !== repo || run.path !== workflow ||
+      !Number.isSafeInteger(run.run_attempt) || run.run_attempt < 1) throw Error('CI provenance mismatch');
+  const [jobs, artifacts] = await Promise.all([
+    get(`${path}/attempts/${run.run_attempt}/jobs?per_page=100`),
+    get(`${path}/artifacts?per_page=100`),
+  ]);
+  if (jobs.total_count !== jobs.jobs.length || artifacts.total_count !== artifacts.artifacts.length) {
+    throw Error('Unexpected pagination; do not silently omit evidence');
+  }
+  for (const job of jobs.jobs) {
+    if (job.run_id !== run.id || job.run_attempt !== run.run_attempt || job.head_sha !== expectedSha) {
+      throw Error('CI job does not belong to the requested run, attempt and commit');
+    }
+  }
+  return { run, jobs, artifacts };
+}
+
 export function validateProof(proof, mode, target, sha) {
   assert.equal(proof.sha, sha, 'proof must use the exact workflow source SHA');
   assert.equal(proof.target, target, 'proof must use the exact job target');

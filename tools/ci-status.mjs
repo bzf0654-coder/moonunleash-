@@ -1,7 +1,7 @@
 // Read-only public GitHub evidence. No token, settings changes or workflow dispatch.
 import https from 'node:https';
 import {mkdir,writeFile} from 'node:fs/promises';
-import {validateProof} from './ci-proof.mjs';
+import {readAttempt,validateProof} from './ci-proof.mjs';
 const repo='bzf0654-coder/moonunleash-';
 const [runId,expectedSha,mode='sdk']=process.argv.slice(2);
 if(!/^\d+$/.test(runId??'') || !/^[0-9a-f]{40}$/.test(expectedSha??'') || !['sdk','real-server'].includes(mode))throw Error('Usage: node tools/ci-status.mjs RUN_ID FULL_EXPECTED_SHA [sdk|real-server]');
@@ -13,15 +13,28 @@ function get(path){return new Promise((resolve,reject)=>{
     res.on('error',reject);
   });req.setTimeout(20000,()=>req.destroy(Error('GitHub API timeout')));req.on('error',reject);
 });}
-const [run,jobs,artifacts]=await Promise.all([get(`actions/runs/${runId}`),get(`actions/runs/${runId}/jobs?per_page=100`),get(`actions/runs/${runId}/artifacts?per_page=100`)]);
-if(run.head_sha!==expectedSha || run.repository.full_name!==repo || run.path!==workflow)throw Error('CI provenance mismatch');
-if(jobs.total_count!==jobs.jobs.length || artifacts.total_count!==artifacts.artifacts.length)throw Error('Unexpected pagination; do not silently omit evidence');
-const report={repository:repo,workflow,runId:Number(runId),url:run.html_url,headSha:run.head_sha,status:run.status,conclusion:run.conclusion,attempt:run.run_attempt,event:run.event,createdAt:run.created_at,updatedAt:run.updated_at,jobs:jobs.jobs.map(j=>({id:j.id,checkRunUrl:j.check_run_url,name:j.name,url:j.html_url,status:j.status,conclusion:j.conclusion,steps:j.steps.map(s=>({name:s.name,status:s.status,conclusion:s.conclusion}))})),artifacts:artifacts.artifacts.map(a=>({name:a.name,id:a.id,size:a.size_in_bytes,expired:a.expired,digest:a.digest??null,createdAt:a.created_at,headSha:a.workflow_run?.head_sha??null})),note:'Public API job/step status, artifact metadata and current-run verified summary annotations. Raw artifact archives are not downloaded; summary report/result hashes bind the public summaries to archived files. Compiler versions are read from actual run annotations, never inferred from the stable label.'};
+const {run,jobs,artifacts}=await readAttempt(get,{runId,expectedSha,repo,workflow});
+const report={
+  repository:repo,workflow,runId:run.id,url:run.html_url,headSha:run.head_sha,
+  status:run.status,conclusion:run.conclusion,attempt:run.run_attempt,event:run.event,
+  createdAt:run.created_at,updatedAt:run.updated_at,
+  jobs:jobs.jobs.map(j=>({
+    id:j.id,runId:j.run_id,attempt:j.run_attempt,headSha:j.head_sha,
+    checkRunUrl:j.check_run_url,name:j.name,url:j.html_url,status:j.status,conclusion:j.conclusion,
+    steps:j.steps.map(s=>({name:s.name,status:s.status,conclusion:s.conclusion})),
+  })),
+  artifacts:artifacts.artifacts.map(a=>({
+    name:a.name,id:a.id,size:a.size_in_bytes,expired:a.expired,digest:a.digest??null,
+    createdAt:a.created_at,headSha:a.workflow_run?.head_sha??null,
+  })),
+  note:'Public API job/step status, artifact metadata and current-run verified summary annotations. Raw artifact archives are not downloaded; summary report/result hashes bind the public summaries to archived files. Compiler versions are read from actual run annotations, never inferred from the stable label.',
+};
 await mkdir(new URL('../artifacts/',import.meta.url),{recursive:true});
 const save=()=>writeFile(new URL(`../artifacts/ci-run-${runId}.json`,import.meta.url),JSON.stringify(report,null,2)+'\n');
 await save();
 console.log(JSON.stringify({url:report.url,sha:report.headSha,status:report.status,conclusion:report.conclusion,jobs:report.jobs.map(j=>({id:j.id,checkRunUrl:j.checkRunUrl,name:j.name,status:j.status,conclusion:j.conclusion,failedSteps:j.steps.filter(s=>s.conclusion==='failure').map(s=>s.name)})),artifacts:report.artifacts.map(a=>a.name)},null,2));
 if(run.status==='completed'){
+  if(report.jobs.some(j=>j.status!=='completed'))throw Error('GitHub still reports unfinished jobs for the completed attempt; metadata saved, retry later');
   const targets=mode==='sdk'?['js','native','wasm','wasm-gc']:['native','wasm'];
   const jobName=t=>mode==='sdk'?`tests (${t})`:`Real server / ${t}`;
   if(run.conclusion!=='success' || report.jobs.length!==targets.length || targets.some(t=>!report.jobs.some(j=>j.name===jobName(t) && j.conclusion==='success')))throw Error('CI did not complete successfully across all required target jobs; evidence retained');
@@ -50,4 +63,7 @@ if(run.status==='completed'){
     await save();
     console.log(JSON.stringify({target:t,verifiedPublicProof:job.proof,toolchain:job.toolchain??job.proof.toolchain},null,2));
   }
+}else{
+  console.error('CI attempt is not complete; partial metadata saved, retry later');
+  process.exitCode=2;
 }
