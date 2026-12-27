@@ -61,6 +61,10 @@ jobs:
       - name: Build and test offline Mooncakes demo
         if: matrix.target == 'js'
         run: node tools/playground/build.mjs --cached
+      - name: Check the public offline download
+        if: matrix.target == 'js'
+        shell: pwsh
+        run: ./tools/playground/archive.ps1
       - name: Check public interfaces
         if: matrix.target == 'wasm'
         run: |

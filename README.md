@@ -1,12 +1,23 @@
 # MoonUnleash
 
-**用 MoonBit 接入成熟的 Unleash 功能开关平台。** 本地评估、稳定灰度、实验变体和可解释的故障行为，不再造管理后台。
+MoonUnleash 是用 MoonBit 编写的 Unleash 服务端 SDK。它在本地解析开关、评估策略、分配变体，配置服务短暂中断时仍可按过期策略使用最近的有效快照。
 
-[十二月交付与复现](docs/DECEMBER.md) · [批量决策](docs/RESOLUTION.md) · [Mooncakes](https://mooncakes.io/docs/bzf0654-coder/sdk) · [SDK CI](https://github.com/bzf0654-coder/moonunleash-/actions/workflows/ci.yml) · [真实服务](https://github.com/bzf0654-coder/moonunleash-/actions/workflows/real-server.yml)
+**[下载离线演示](https://raw.githubusercontent.com/bzf0654-coder/moonunleash-/main/docs/demo.zip)**　解压后打开 `demo.html`，无需安装工具、登录 GitHub 或连接服务器。切换套餐，观察同一用户的预览入口和推荐模型如何变化。进入「变更预检」比较两份配置，默认示例有 2 条开启、2 条关闭和 1 条仅下发内容变化。[输入格式与命令行用法](docs/PLAYGROUND.md)
 
-**浏览器演示**　安装 MoonBit 和 Node.js 24 后，在仓库根目录运行 `node tools/playground/build.mjs`，打开 `ci-output/demo.html`。也可从 [SDK CI](https://github.com/bzf0654-coder/moonunleash-/actions/workflows/ci.yml) 的成功运行中下载 `verification-js` 并解压。打开页面后无需联网。试试切换套餐、点选 100 位样本用户，或把时间推进到过期与回滚。[演示步骤](docs/DECEMBER.md#浏览器演示)
+[十二月交付与复现](docs/DECEMBER.md) · [批量决策](docs/RESOLUTION.md) · [Mooncakes 0.2.0](https://mooncakes.io/docs/bzf0654-coder/sdk@0.2.0) · [SDK CI](https://github.com/bzf0654-coder/moonunleash-/actions/workflows/ci.yml) · [真实服务](https://github.com/bzf0654-coder/moonunleash-/actions/workflows/real-server.yml) · [跨平台示例](https://github.com/bzf0654-coder/moonunleash-/actions/workflows/portable.yml)
 
-**0.2.0 新功能**　一次 `resolve_many` 返回开关、原因、变体和 payload。子功能与父开关共用同一次分流结果。例如推荐模型分到 treatment 时，依赖该变体的预览入口才会开启。先运行 `moon run cmd/rollout --target wasm-gc` 即可看到企业与免费套餐、无效配置和回滚的差别。
+## 三分钟体验
+
+安装 [MoonBit](https://www.moonbitlang.com/download/) 后用 `moon version --all` 确认 `moonc >= 1.0.0-rc3`。首次解析依赖需要联网，示例在本地运行。
+
+```sh
+git clone https://github.com/bzf0654-coder/moonunleash-.git
+cd moonunleash-
+moon update
+moon run cmd/rollout --target wasm-gc
+```
+
+示例使用 `resolve_many` 一次取得开关、判定原因、变体及 payload。子项和父项共用同一次分流。程序会检查企业与免费套餐的区别、拒绝坏配置、过期禁用及回滚。最后一行为 `last-good=1 expiry=expired rollback=2 checkout=false`。
 
 在自己的模块运行 `moon add bzf0654-coder/sdk@0.2.0`。导入方式与可执行测试见[库用法](README.mbt.md)。已安装 0.1.0 的用户可保留原有布尔判定接口。本文描述开源社区移植的支持范围，未取得 Unleash 官方 SDK 认证。
 
@@ -37,12 +48,9 @@ MoonBit 服务需要与 Go/Java/Node 服务共享已有的发布规则，而不�
 
 ## 快速运行（从源码）
 
-使用 [MoonBit](https://www.moonbitlang.com/download/) 和 Node.js 24。十二月复查使用 Moon CLI `0.1.20261218`、moonc `v1.0.0-rc3+59b6157b9`。全新克隆先运行 `moon update`，以便解析 `moonbitlang/regexp@0.3.7`。
+从已执行 `moon update` 的仓库根目录开始。下面的 JS 测试和配套工具需要 Node.js 24。十二月复查使用 Moon CLI `0.1.20261218`、moonc `v1.0.0-rc3+59b6157b9`，依赖 `moonbitlang/regexp@0.3.7`。
 
 ```sh
-git clone https://github.com/bzf0654-coder/moonunleash-.git
-cd moonunleash-
-moon update
 moon check --deny-warn --target wasm
 moon build --release --target wasm-gc --deny-warn
 moon run cmd/rollout --target wasm-gc
@@ -54,18 +62,7 @@ moon run cmd/main --target wasm-gc
 
 最后一条运行[离线示例](<cmd/main/main.mbt>)，不需要服务器、Token、Docker 或 npm 包，输出用户分桶和变体的 JSON。
 
-以下为早期版本记录，十二月的检查命令及证据入口见[本期验收](docs/DECEMBER.md)。
-
-| 后端 | 历史证据 |
-|---|---|
-| wasm | 本地 96/96 项测试；全部 294/294 条官方规范 |
-| wasm-gc | 本地 81/81 项测试、294/294 条；在线适配不支持此后端 |
-| JavaScript | 本地 81/81 项测试、294/294 条；在线适配尚未提供 |
-| native | Linux 云端严格检查/测试、离线示例与 294/294 条已通过；Windows 本地仍仅类型检查 |
-
-**旧版固定范围的技术验证**　源码 `1f5cc6378948d1ac04655c64871e24d6bfbab665` 的[四目标 SDK CI](https://github.com/bzf0654-coder/moonunleash-/actions/runs/44690815957)各为 **22 组 / 294 Pass / 0 Fail / 0 NotRun**、24 项哈希通过；同 SHA 的[真实 Unleash v7.4.0 验收](https://github.com/bzf0654-coder/moonunleash-/actions/runs/44690815719)在 wasm、Linux native 均 **PASS**，包括注册、200/304、配置更新、策略变体/依赖、同客户端断线恢复、两次 metrics 入库读回及申请书 7 项真实快照判定。[SDK 公开证明](<artifacts/ci-run-44690815957.json>)与[真服务公开证明](<artifacts/ci-run-44690815719.json>)分别核验当前运行摘要、报告哈希、工具链与非空同 SHA 产物元数据；未下载原始产物归档。
-
-测试项数量包含 suite runner，每个 runner 内有多条官方断言，不能把 96 项解释为 96 条官方规范用例。全部 24 项上游 SHA-256 校验仍通过。完整版本与限制见[构建状态](<docs/BUILD_STATUS.md>)、[范围清单](<docs/COMPATIBILITY_SCOPE.md>)及[完整验收账](<docs/ACCEPTANCE.md>)。
+十二月主分支的 Wasm 测试共 115 项，Wasm-GC 和 JS 各 99 项。另有 11 项独立下游应用测试。SDK 的固定规范在每个后端单独校验 22 组、294 条断言。两种计数的单位不同。[验收与复现](docs/DECEMBER.md)中列出逐项命令。早期结果与版本范围见[构建状态](docs/BUILD_STATUS.md)、[兼容范围](docs/COMPATIBILITY_SCOPE.md)和[历史验收记录](docs/ACCEPTANCE.md)。
 
 ## 真实 HTTP 故障演示
 
