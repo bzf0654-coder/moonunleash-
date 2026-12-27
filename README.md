@@ -12,6 +12,8 @@
 
 **安装后复核**　在仓库根目录用 Node.js 24 执行 `node tools/consumer.mjs --registry`。脚本创建独立应用，从 Mooncakes 安装指定版本，核对库文件，再从该应用运行文档用例、三场景演示和每后端 294 个规范用例。[0.2.0 发布与复现记录](docs/DECEMBER.md#安装包复核)列出结果与已知限制。
 
+**贡献归属**　本项目由一人参赛。[bzf0654-coder](https://github.com/bzf0654-coder) 是参赛、仓库管理与 Mooncakes 发布账号，[fbzqqqq](https://github.com/fbzqqqq) 是同一参赛者用于 Git 提交的账号。两者属于同一人，提交历史保留原作者记录。
+
 ## 解决什么问题
 
 MoonBit 服务需要与 Go/Java/Node 服务共享已有的发布规则，而不是每次判定调用远程服务，或额外部署一个其他语言的中间服务。MoonUnleash 将官方配置解析、策略评估、分桶和变体选择放在 MoonBit 内完成，网络层只负责更新本地快照。

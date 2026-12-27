@@ -2,6 +2,10 @@
 
 项目将 Unleash 服务端功能评估移植到 MoonBit。已有 Unleash 服务的团队可以直接在 MoonBit 中判定开关，无需把每次业务请求发回配置中心。以下按[大赛章程第 5.1 节](https://bxup9uklfcb.feishu.cn/wiki/Dx4Bwd6D1i3GfHkajQCcF7SznEd#doxcnhJF38hpDWBd4wNdweX6J5b)整理技术证据。主办方另行评审。
 
+## 参赛与贡献归属
+
+本项目由一人参赛。[bzf0654-coder](https://github.com/bzf0654-coder) 是参赛、仓库管理与 Mooncakes 发布账号，[fbzqqqq](https://github.com/fbzqqqq) 是同一参赛者用于 Git 提交的账号。两者属于同一人，提交历史保留原作者记录。上游规范及移植参考另列在[来源和许可](../THIRD_PARTY.md)。旧清单中的身份待确认项于 2026-12-27 确认。
+
 ## 本月新增贡献
 
 十二月重新申报使用同一仓库。申报时的基线为 [114abd5](https://github.com/bzf0654-coder/moonunleash-/tree/114abd536f90a14705985a089c3d2d326797f63c)，对应此前公开的 0.1.0。该版本已有策略、依赖、轮询和布尔批量评估。上游 294 项固定规范及既有真实服务覆盖均沿用原有口径。[基线以来的完整变更](https://github.com/bzf0654-coder/moonunleash-/compare/114abd536f90a14705985a089c3d2d326797f63c...main)

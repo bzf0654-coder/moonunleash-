@@ -1,5 +1,9 @@
 # 公开发布与云端验收
 
+## 2026-12-27 · 0.2.0
+
+[发布标签](https://github.com/bzf0654-coder/moonunleash-/tree/v0.2.0)与[Mooncakes 文档](https://mooncakes.io/docs/bzf0654-coder/sdk@0.2.0)已公开。[安装包复核](DECEMBER.md#安装包复核)包含本期发布、三后端安装验证和真实服务结果。单人参赛及[两个账号的贡献归属](DECEMBER.md#参赛与贡献归属)已确认。以下是过去版本的记录。
+
 ## 2026-12-04：已公开发行 `bzf0654-coder/sdk@0.1.0` 并从注册表独立验证
 
 - 模块名经用户明确授权由 `moonunleash/sdk` 改为 **`bzf0654-coder/sdk`**：命名空间对齐已登录账号 `bzf0654-coder`，包段 `sdk` 不变，版本 `0.1.0`。GitHub 仓库名 `moonunleash-` 与上报 Unleash 的 SDK 标识串 `moonunleash:0.1.0` 是不同身份，保持不变。**已正式发行并从公共注册表独立安装验证**：`moon publish` 返回 `200 OK`，`moon view bzf0654-coder/sdk` 显示 latest `0.1.0`（发布于 2026-12-04T09:53Z）；独立消费者 `moon add bzf0654-coder/sdk@0.1.0` 从注册表下载（无本地覆盖），wasm/wasm-gc/JS 运行均通过 enabled/missing/fallback 与 32 层深度守卫断言，native 仅严格类型检查。这仍非 Unleash 官方认可或生产就绪认证，Windows native 运行时未测。
