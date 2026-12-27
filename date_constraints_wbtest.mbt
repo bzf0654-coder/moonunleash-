@@ -39,3 +39,32 @@ test "date comparisons use explicit currentTime and strict before after boundari
   assert_true(matches_date("DATE_AFTER", Context::new(), "0000-01-01"))
   assert_true(matches_date("DATE_BEFORE", Context::new(), "9999-12-31"))
 }
+
+///|
+test "one instant across date boundaries and a fractional cutoff" {
+  let offset = parse_iso_timestamp("2026-12-31T23:59:59.999+08:00")
+  assert_eq(offset, Some(1798732799999L))
+  for
+    value in [
+      "2026-12-31t15:59:59.999z", "2026-12-31 10:59:59.999-05:00", "2027-01-01T01:29:59.999999+09:30",
+    ] {
+    assert_eq(parse_iso_timestamp(value), offset, msg=value)
+  }
+  let ctx = Context::parse("{\"currentTime\":1798732799999}")
+  assert_true(matches_date("DATE_BEFORE", ctx, "2027-01-01T00:00:00+08:00"))
+  assert_false(matches_date("DATE_AFTER", ctx, "2026-12-31T15:59:59.999Z"))
+  assert_false(matches_date("DATE_BEFORE", ctx, "not-a-date"))
+}
+
+///|
+test "reject incomplete and malformed time zones without using local time" {
+  for
+    value in [
+      "2026/01/02", "202x-01-02", "2026-x1-02", "2026-01-x2", "2026-01-01T03:04:05",
+      "2026-01-01T03:04:05.123", "2026-01-01T0X:04:05Z", "2026-01-01T03:X4:05Z",
+      "2026-01-01T03:04:X5Z", "2026-01-01T03:04:05+08", "2026-01-01T03:04:05+08:60",
+      "2026-01-01T03:04:05+0x:00", "2026-01-01T03:04:05+00:x0", "2026-01-01T03:04:05?",
+    ] {
+    assert_eq(parse_iso_timestamp(value), None, msg=value)
+  }
+}

@@ -35,6 +35,7 @@ jobs:
       - name: Record actual toolchain and environment
         run: |
           moon version --all | tee ci-output/toolchain-${{ matrix.target }}.txt
+          node tools/check-moonc.mjs
           node --version | tee ci-output/node.txt
           uname -a | tee ci-output/runner.txt
           docker version > ci-output/docker-version.txt

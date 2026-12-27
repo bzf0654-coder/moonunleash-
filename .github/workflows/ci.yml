@@ -34,6 +34,7 @@ jobs:
         run: |
           mkdir -p ci-output
           moon version --all | tee ci-output/toolchain-${{ matrix.target }}.txt
+          node tools/check-moonc.mjs
       - name: Check checked-in formatting
         run: moon fmt --check
       - name: Verify and regenerate pinned fixtures
@@ -52,6 +53,8 @@ jobs:
           node tools/ci-command.mjs ${{ matrix.target }}
       - name: Release build
         run: moon build --target ${{ matrix.target }} --release --deny-warn
+      - name: Test optimized SDK
+        run: moon test --target ${{ matrix.target }} --release --deny-warn
       - name: Test published interface from the local ZIP
         if: matrix.target == 'js'
         run: node tools/consumer.mjs
