@@ -93,18 +93,16 @@ UTF8 选择另有官方仓库实现先例：Rust SDK0.15.0 的[发布包 VCS 身
 
 ## 可复现命令（PowerShell；从仓库根目录运行）
 
-以下使用实际核验的 Node24.13.1、pnpm11.28.5。只影响当前进程环境，不改全局配置；不启动服务，不运行Moon。
+原记录使用 Node 24.13.1 和 pnpm 11.28.5。请先将 Node.js 24 和 CI 使用的 pnpm 11.28.5 加入 PATH。以下命令只设置当前进程环境，不启动服务或运行 Moon。
 
 ```powershell
-$node = 'E:\node.exe'
-$pnpm = "C:\Users\f'b'z\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\pnpm\bin\pnpm.mjs"
-$ref = 'D:\D盘zcode\moonunleash\tools\hash-reference'
-$env:PATH = 'E:\;' + $env:PATH
+$node = (Get-Command node -CommandType Application).Source
+$ref = (Resolve-Path -LiteralPath 'tools/hash-reference').Path
 $env:CI = 'true'
 $env:XDG_STATE_HOME = "$ref\.data"
 & $node --version
-& $node $pnpm --version
-& $node $pnpm --dir $ref install --frozen-lockfile --ignore-scripts --node-linker=hoisted "--store-dir=$ref\.pnpm-store" "--cache-dir=$ref\.cache"
+pnpm --version
+pnpm --dir $ref install --frozen-lockfile --ignore-scripts --node-linker=hoisted "--store-dir=$ref\.pnpm-store" "--cache-dir=$ref\.cache"
 & $node tools/hash-reference/selftest.mjs
 & $node tools/hash-reference/audit-packages.mjs
 & $node tools/unicode-verdict.mjs

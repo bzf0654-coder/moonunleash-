@@ -51,6 +51,8 @@ node tools/http-smoke.mjs
 node tools/consumer.mjs
 ```
 
+2026-12-27 在 Windows 从源码归档解包，以 `moon 0.1.20261218` 和 `moonc v1.0.0-rc3+59b6157b9` 核验。Wasm 通过 110 项测试，Wasm GC 和 JS 各通过 94 项。三个后端分别构建 release，运行两个离线程序，并从待发布 ZIP 在新项目中执行两个文档用例。Wasm 另含在线传输测试。验收时可用上面的命令在当前版本复核。
+
 固定规范每后端检查 24 项摘要、22 组和 294 项断言。HTTP 故障演练使用受控服务。另一路 Linux CI 启动固定 Unleash OSS 7.4.0 与 PostgreSQL，通过真实 HTTP 检查注册、ETag/304、真实配置、停服恢复和两次数据库读回。各层结果分开核验。Linux native 的结果不能外推到 Windows native。
 
 已知 [Unicode 分桶差异](UNICODE.md)仍保留。没有 SSE 传输、磁盘缓存或 OpenFeature 适配。业务鉴权和实验曝光归因由应用负责。
